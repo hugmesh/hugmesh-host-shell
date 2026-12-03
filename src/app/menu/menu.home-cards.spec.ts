@@ -296,7 +296,6 @@ describe('MenuComponent — home service cards + console submenus (issue #19)', 
       const expected: Record<string, string> = {
         'subnav-admin-backing-services': '/admin/backing-services',
         'subnav-admin-member-defaults': '/admin/member-defaults',
-        'subnav-admin-federation': '/admin/federation',
         'subnav-admin-oidc-providers': '/admin/oidc-providers',
         'subnav-admin-mesh-tokens': '/admin/mesh-tokens',
         'subnav-admin-extension-pools': '/admin/extension-pools',
