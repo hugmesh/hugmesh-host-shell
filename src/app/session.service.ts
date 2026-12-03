@@ -137,10 +137,6 @@ export class SessionService {
    *  ROLE_GAMES_ADMIN tier), and widening it would move a superadmin's role-home
    *  and grant a games tier the server does not derive. Use THIS predicate for
    *  "can see / enter the admin console" and isAdmin only for the literal role. */
-  /** games-services admin / runner (the admin-ui games-services guard's two roles). */
-  readonly isGamesServicesAdmin = computed(() => (this.session()?.roles ?? []).includes('games_services_admin'));
-  readonly isGamesServicesRunner = computed(() => (this.session()?.roles ?? []).includes('games_services_runner'));
-
   readonly isAdminTier = computed(() => this.isAdmin() || this.isSuperadmin());
   /** GAMES entry-point role (Phase 8): plain ROLE_GAMES grants access to the games
    *  namespace ENTRY-POINT ONLY — it does NOT by itself grant games ADMIN (see

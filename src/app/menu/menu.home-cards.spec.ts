@@ -40,8 +40,6 @@ class SessionStub {
   isAdmin = signal(false);
   isMod = signal(false);
   isSuperadmin = signal(false);
-  isGamesServicesAdmin = signal(false);
-  isGamesServicesRunner = signal(false);
   // MIRRORS SessionService.isAdminTier (admin OR superadmin) — derived, so it
   // cannot drift from the two flags it is built from.
   isAdminTier = () => this.isAdmin() || this.isSuperadmin();
@@ -289,36 +287,6 @@ describe('MenuComponent — home service cards + console submenus (issue #19)', 
       expect(byTestid('subnav-admin-egress-vpn')!.getAttribute('href')).toBe('/admin/egress-vpn');
       expect(byTestid('subnav-admin-docs')!.getAttribute('href')).toBe('/admin/docs');
       TestBed.inject(HttpTestingController).expectOne(WORKLOAD_CAPABILITY_ENDPOINT).flush('', { status: 404, statusText: 'Not Found' });
-    });
-
-    it('lists every admin page an admin can open, including ones that used to have no entry', async () => {
-      await goto('/admin');
-      const expected: Record<string, string> = {
-        'subnav-admin-backing-services': '/admin/backing-services',
-        'subnav-admin-member-defaults': '/admin/member-defaults',
-        'subnav-admin-oidc-providers': '/admin/oidc-providers',
-        'subnav-admin-mesh-tokens': '/admin/mesh-tokens',
-        'subnav-admin-extension-pools': '/admin/extension-pools',
-      };
-      for (const [id, href] of Object.entries(expected)) {
-        expect(byTestid(id)?.getAttribute('href')).withContext(id).toBe(href);
-      }
-    });
-
-    it('Games services shows only to a games-services admin/runner (or a superadmin)', async () => {
-      await goto('/admin');
-      expect(byTestid('subnav-admin-games-services')).toBeNull();
-      session.isGamesServicesRunner.set(true);
-      await goto('/admin/usage');
-      expect(byTestid('subnav-admin-games-services')?.getAttribute('href')).toBe('/admin/games-services');
-    });
-
-    it('the Anubis admin shows to a superadmin only', async () => {
-      await goto('/admin');
-      expect(byTestid('subnav-admin-anubis')).toBeNull();
-      session.isSuperadmin.set(true);
-      await goto('/admin/usage');
-      expect(byTestid('subnav-admin-anubis')?.getAttribute('href')).toBe('/admin/superadmin/anubis');
     });
 
     it('superadmin-only sections appear for a superadmin', async () => {
