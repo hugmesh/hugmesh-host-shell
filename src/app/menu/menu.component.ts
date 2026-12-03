@@ -258,6 +258,7 @@ export class MenuComponent {
     { label: 'Backing services', route: '/admin/backing-services', testid: 'subnav-admin-backing-services' },
     { label: 'Games services', route: '/admin/games-services', testid: 'subnav-admin-games-services', show: () => this.session.isGamesServicesAdmin() || this.session.isGamesServicesRunner() || this.session.isSuperadmin() },
     { label: 'New member defaults', route: '/admin/member-defaults', testid: 'subnav-admin-member-defaults' },
+    { label: 'Federation', route: '/admin/federation', testid: 'subnav-admin-federation' },
     { label: 'OIDC provider roles', route: '/admin/oidc-providers', testid: 'subnav-admin-oidc-providers' },
     { label: 'Domain capabilities', route: '/admin/domain-capabilities', testid: 'subnav-admin-domain-capabilities' },
     { label: 'Desktop governance', route: '/admin/desktop', testid: 'subnav-admin-desktop' },
