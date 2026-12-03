@@ -43,6 +43,8 @@ class SessionStub {
   isAdmin = signal(true);
   isMod = signal(true);
   isSuperadmin = signal(false);
+  isGamesServicesAdmin = signal(false);
+  isGamesServicesRunner = signal(false);
   // MIRRORS SessionService.isAdminTier (admin OR superadmin) — derived, so it
   // cannot drift from the two flags it is built from.
   isAdminTier = () => this.isAdmin() || this.isSuperadmin();
