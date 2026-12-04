@@ -30,7 +30,7 @@
   },
   "private": true,
   "dependencies": {
-    "@angular-architects/native-federation": "^22.2.4",
+    "@angular-architects/native-federation": "^22.3.0",
     "@angular/animations": "^22.3.0",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
