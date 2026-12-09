@@ -205,6 +205,13 @@ export const routes: Routes = [
       import('./home/home.component').then((m) => m.HomeComponent),
   },
   {
+    // The public greeter: reachable by anyone, but only the DEFAULT landing when the domain opts in.
+    path: 'welcome',
+    title: 'Welcome',
+    loadComponent: () =>
+      import('./greeter/greeter.component').then((m) => m.GreeterComponent),
+  },
+  {
     path: 'about',
     title: 'About',
     loadComponent: () =>

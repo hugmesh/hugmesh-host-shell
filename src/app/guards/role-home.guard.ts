@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { SessionService } from '../session.service';
+import { ShellOptionsService } from '../shell-options/shell-options.service';
 
 /** The AUTHGATE + home resolver for the default ('') route. There is no
  *  standalone content at '': the host's home is a FEDERATED REMOTE, so '' is a
@@ -39,7 +40,10 @@ import { SessionService } from '../session.service';
 export const roleHomeGuard: CanActivateFn = () => {
   const session = inject(SessionService);
   const router = inject(Router);
-  if (!session.role()) return router.parseUrl('/login');
+  if (!session.role()) {
+    // The domain may opt in to a public greeter (shell-options) as the anonymous landing page.
+    return router.parseUrl(inject(ShellOptionsService).publicGreeter() ? '/welcome' : '/login');
+  }
   if (session.curtailed()) return router.parseUrl('/login/appeal');
   return router.parseUrl('/user');
 };

@@ -1,0 +1,42 @@
+<section class="greeter" aria-labelledby="greeter-heading" data-testid="greeter">
+  <h2 id="greeter-heading" class="greeter__title">Welcome</h2>
+
+  <p class="greeter__signin">
+    <a routerLink="/login" class="greeter__signin-link" data-testid="greeter-signin">Sign in</a>
+    to use this mesh.
+  </p>
+
+  <div role="status" aria-live="polite" class="greeter__status" data-testid="greeter-status">
+    @switch (state()) {
+      @case ('loading') {
+        Loading announcements…
+      }
+      @case ('error') {
+        Announcements are unavailable right now.
+      }
+      @case ('ready') {
+        @if (!announcements().length) {
+          There are no announcements at the moment.
+        }
+      }
+    }
+  </div>
+
+  @if (announcements().length) {
+    <ul class="greeter__cards" aria-label="Announcements">
+      @for (a of announcements(); track a.id) {
+        <li class="greeter__card" data-testid="greeter-card">
+          <h3 class="greeter__card-title">{{ a.title }}</h3>
+          <iframe
+            class="greeter__card-body"
+            title="Announcement: {{ a.title }}"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            sandbox=""
+            [srcdoc]="srcdoc(a)"
+          ></iframe>
+        </li>
+      }
+    </ul>
+  }
+</section>
