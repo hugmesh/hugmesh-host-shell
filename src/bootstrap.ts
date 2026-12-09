@@ -7,6 +7,7 @@ import { routes } from './app/app.routes';
 import { bearerInterceptor } from './app/http/bearer.interceptor';
 import { ShellTitleStrategy } from './app/shell-title.strategy';
 import { ShellOptionsService } from './app/shell-options/shell-options.service';
+import { PagesService } from './app/pages/pages.service';
 
 // Bootstrapped only AFTER initFederation() has resolved the remote manifest (see
 // main.ts). PATH-based routing (no withHashLocation) so the host's /login,
@@ -31,6 +32,10 @@ bootstrapApplication(AppComponent, {
     { provide: TitleStrategy, useClass: ShellTitleStrategy },
     // The domain's shell options (public greeter) are read before the first navigation, so the
     // root guard stays synchronous. A missing or bad file just means "no options".
-    provideAppInitializer(() => inject(ShellOptionsService).load()),
+    // The domain's public pages are read in the same breath, so the menu lists them from the
+    // first paint. A missing or bad index just means "no pages".
+    provideAppInitializer(() =>
+      Promise.all([inject(ShellOptionsService).load(), inject(PagesService).load()]).then(() => undefined),
+    ),
   ],
 }).catch((err) => console.error(err));

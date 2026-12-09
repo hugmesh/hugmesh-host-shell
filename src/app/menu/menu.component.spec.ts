@@ -1,3 +1,4 @@
+import { PagesService, pagesFetcher } from '../pages/pages.service';
 import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -135,6 +136,39 @@ describe('MenuComponent — universal nav menubar', () => {
     it('signing back in restores the service entries', () => {
       stub.loggedIn.set(true);
       fixture.detectChanges();
+      expect(navButtons().map((b) => b.textContent?.trim()))
+        .toEqual(['Home', 'Mastodon', 'Matrix', 'Forum', 'Games']);
+    });
+  });
+
+  describe('PUBLIC PAGES — the domain\'s own static pages (assets/pages/index.json)', () => {
+    async function withPages(pages: { slug: string; title: string }[]) {
+      spyOn(pagesFetcher, 'index').and.resolveTo({ pages });
+      await TestBed.inject(PagesService).load();
+      fixture.detectChanges();
+    }
+
+    it('lists them right after Home, for a signed-out visitor too', async () => {
+      stub.loggedIn.set(false);
+      stub.session.set(null);
+      await withPages([{ slug: 'about', title: 'About us' }, { slug: 'rules', title: 'Rules' }]);
+      expect(navButtons().map((b) => b.textContent?.trim())).toEqual(['Home', 'About us', 'Rules']);
+    });
+
+    it('keeps the signed-in entries after them, in their own order', async () => {
+      await withPages([{ slug: 'about', title: 'About us' }]);
+      expect(navButtons().map((b) => b.textContent?.trim()))
+        .toEqual(['Home', 'About us', 'Mastodon', 'Matrix', 'Forum', 'Games']);
+    });
+
+    it('links each to /p/<slug> and never draws one as a Home service card', async () => {
+      await withPages([{ slug: 'about', title: 'About us' }]);
+      const link = el.querySelector('[data-testid="nav-page-about"]') as HTMLAnchorElement;
+      expect(link.getAttribute('data-route')).toBe('/p/about');
+      expect(component.serviceCardEntries().some((e) => e.route === '/p/about')).toBeFalse();
+    });
+
+    it('adds nothing when the domain has no pages', () => {
       expect(navButtons().map((b) => b.textContent?.trim()))
         .toEqual(['Home', 'Mastodon', 'Matrix', 'Forum', 'Games']);
     });

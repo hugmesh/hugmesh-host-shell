@@ -33,6 +33,7 @@ import { AnnouncementsService } from '../announcements/announcements.service';
 import { MenuBarModeService } from './menu-bar-mode.service';
 import { WorkloadConsoleProbeService } from './workload-console-probe.service';
 import { AdminTasksProbeService } from './admin-tasks-probe.service';
+import { PagesService } from '../pages/pages.service';
 
 /** A primary menubar entry. The router-outlet is the swappable content region, so
  *  selecting an entry navigates the host: Home -> the role-home remote ('/'),
@@ -71,6 +72,9 @@ interface NavEntry {
    *  own landing page, so a section stays reachable from anywhere inside the
    *  console without a round-trip through the landing. */
   sections?: readonly NavSection[];
+  /** A public static page of this domain (assets/pages/index.json), not a service: listed in
+   *  the bar for everyone, never drawn as a Home service card. */
+  page?: true;
 }
 
 /** One section of an admin/mod console, shown in the ACTIVE-console submenu.
@@ -136,6 +140,7 @@ export class MenuComponent {
   private readonly doc = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly capabilities = inject(CapabilitiesService);
+  private readonly pages = inject(PagesService);
   private readonly workloadProbe = inject(WorkloadConsoleProbeService);
   private readonly adminTasksProbe = inject(AdminTasksProbeService);
   private readonly bellNotifications = inject(BellNotificationsService);
@@ -385,7 +390,16 @@ export class MenuComponent {
   /** The entries actually rendered — everything without a `visible` gate, plus
    *  the role-gated consoles for the identities that hold their role. */
   visibleNavEntries(): readonly NavEntry[] {
-    return this.navEntries.filter(e => (e.visible ? e.visible() : true));
+    const base = this.navEntries.filter(e => (e.visible ? e.visible() : true));
+    const pages = this.pages.pages();
+    if (!pages.length) return base;
+    // The domain's public pages sit right after Home, listed for everyone.
+    const entries: NavEntry[] = pages.map(p => ({
+      label: p.title, route: `/p/${p.slug}`, testid: `nav-page-${p.slug}`, page: true,
+      enabled: () => true,
+      disabledReason: () => '',
+    }));
+    return [...base.slice(0, 1), ...entries, ...base.slice(1)];
   }
 
   /** The entries the HOME page renders as service CARDS — exactly the bar's
@@ -393,7 +407,7 @@ export class MenuComponent {
    *  serviceListed/loggedIn gating and the role-gated console visibility apply
    *  unchanged) minus 'Home' itself, which is where the cards already are. */
   serviceCardEntries(): readonly NavEntry[] {
-    return this.visibleNavEntries().filter((e) => e.route !== '/');
+    return this.visibleNavEntries().filter((e) => e.route !== '/' && !e.page);
   }
 
   /** The console entry (admin/mod) whose route is ACTIVE, or null — drives the

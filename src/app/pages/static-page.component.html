@@ -1,0 +1,33 @@
+<section class="static-page" [attr.aria-labelledby]="page() ? 'static-page-heading' : null" data-testid="static-page">
+  @if (page(); as p) {
+    <h2 id="static-page-heading" class="static-page__title">{{ p.title }}</h2>
+  }
+
+  <div role="status" aria-live="polite" class="static-page__status" data-testid="static-page-status">
+    @switch (state()) {
+      @case ('loading') {
+        Loading…
+      }
+      @case ('missing') {
+        This page does not exist.
+      }
+      @case ('error') {
+        This page could not be loaded right now.
+      }
+    }
+  </div>
+
+  @if (state() === 'missing' || state() === 'error') {
+    <p><a routerLink="/" class="static-page__home" data-testid="static-page-home">Back to the home page</a></p>
+  }
+
+  @if (srcdoc(); as doc) {
+    <iframe
+      class="static-page__body"
+      [title]="page()?.title ?? 'Page'"
+      referrerpolicy="no-referrer"
+      sandbox=""
+      [srcdoc]="doc"
+    ></iframe>
+  }
+</section>
