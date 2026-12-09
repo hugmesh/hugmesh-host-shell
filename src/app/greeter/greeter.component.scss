@@ -26,7 +26,7 @@
 
   // never rely on the browser default ring: it is invisible on some themes
   &:focus-visible {
-    outline: 2px solid var(--hug-accent-soft, #{t.$neon});
+    outline: 2px solid var(--hug-accent-soft);
     outline-offset: 2px;
   }
 }
