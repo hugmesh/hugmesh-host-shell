@@ -12,6 +12,7 @@ import { owncastGuard } from './owncast.guard';
 import { gamesGuard } from './games.guard';
 import { gamesAdminGuard } from './games-admin.guard';
 import { roleHomeGuard } from './role-home.guard';
+import { ShellOptionsService, shellOptionsFetcher } from '../shell-options/shell-options.service';
 import { AccessStatus, SessionService, ShellRole } from '../session.service';
 
 /** Minimal SessionService double exposing the role/registration signals the
@@ -359,6 +360,20 @@ describe('federation route guards', () => {
     it('redirects an anonymous visitor to /login', () => {
       session.effectiveRole = null;
       expect(run(roleHomeGuard)).toEqual(router.parseUrl('/login'));
+    });
+
+    it('sends an anonymous visitor to the public greeter when the domain opted in', async () => {
+      session.effectiveRole = null;
+      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ publicGreeter: true });
+      await TestBed.inject(ShellOptionsService).load();
+      expect(run(roleHomeGuard)).toEqual(router.parseUrl('/welcome'));
+    });
+
+    it('leaves a signed-in member on /user even with the greeter on', async () => {
+      session.effectiveRole = 'user';
+      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ publicGreeter: true });
+      await TestBed.inject(ShellOptionsService).load();
+      expect(run(roleHomeGuard)).toEqual(router.parseUrl('/user'));
     });
 
     // ADMIN/MOD ARE NOT THE HOME PAGE (issue #19): the consoles are reachable
