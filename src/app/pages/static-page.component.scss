@@ -1,0 +1,37 @@
+@use 'tokens' as t;
+
+:host {
+  display: block;
+}
+
+.static-page {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.static-page__title {
+  margin: 0 0 0.75rem;
+  color: var(--hug-primary-soft, #{t.$neon});
+}
+
+.static-page__status {
+  min-height: 1.5rem;
+}
+
+.static-page__home {
+  color: var(--hug-primary-soft, #{t.$neon});
+  text-decoration: underline;
+
+  &:focus-visible {
+    outline: 2px solid var(--hug-accent-soft);
+    outline-offset: 2px;
+  }
+}
+
+.static-page__body {
+  width: 100%;
+  min-height: 60vh;
+  border: 0;
+  background: transparent;
+}

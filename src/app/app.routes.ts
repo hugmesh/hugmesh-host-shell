@@ -205,6 +205,13 @@ export const routes: Routes = [
       import('./home/home.component').then((m) => m.HomeComponent),
   },
   {
+    // One of the domain's public static pages (assets/pages/index.json); an unknown slug says so.
+    path: 'p/:slug',
+    title: 'Page',
+    loadComponent: () =>
+      import('./pages/static-page.component').then((m) => m.StaticPageComponent),
+  },
+  {
     // The public greeter: reachable by anyone, but only the DEFAULT landing when the domain opts in.
     path: 'welcome',
     title: 'Welcome',
