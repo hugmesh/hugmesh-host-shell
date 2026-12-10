@@ -328,6 +328,8 @@ describe('MenuComponent — home service cards + console submenus (issue #19)', 
       const domains = byTestid('subnav-admin-domains') as HTMLAnchorElement;
       expect(domains).toBeTruthy();
       expect(domains.getAttribute('href')).toBe('/admin/superadmin/domains');
+      expect(byTestid('subnav-admin-pages')!.getAttribute('href')).toBe('/admin/superadmin/pages');
+      expect(byTestid('subnav-admin-app-settings')!.getAttribute('href')).toBe('/admin/superadmin/app-settings');
     });
 
     describe('HIDDEN-tier workload console (server capability probe)', () => {

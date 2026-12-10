@@ -270,6 +270,8 @@ export class MenuComponent {
     { label: 'Desktop governance', route: '/admin/desktop', testid: 'subnav-admin-desktop' },
     { label: 'Egress VPN', route: '/admin/egress-vpn', testid: 'subnav-admin-egress-vpn', show: () => this.session.isSuperadmin() },
     { label: 'Domains', route: '/admin/superadmin/domains', testid: 'subnav-admin-domains', show: () => this.session.isSuperadmin() },
+    { label: 'Public pages', route: '/admin/superadmin/pages', testid: 'subnav-admin-pages', show: () => this.session.isSuperadmin() },
+    { label: 'App settings', route: '/admin/superadmin/app-settings', testid: 'subnav-admin-app-settings', show: () => this.session.isSuperadmin() },
     { label: 'Anubis (bot gate)', route: '/admin/superadmin/anubis', testid: 'subnav-admin-anubis', show: () => this.session.isSuperadmin() },
     // HIDDEN tier: offered only once the capability probe succeeded.
     { label: 'Workload console', route: '/admin/workloads', testid: 'subnav-admin-workloads', show: () => this.workloadProbe.available() },
