@@ -17,7 +17,7 @@ describe('PagesService', () => {
 
   it('reads valid entries in order', async () => {
     const s = await load({ pages: [{ slug: 'about-us', title: 'About us' }, { slug: 'rules', title: ' Rules ' }] });
-    expect(s.pages()).toEqual([{ slug: 'about-us', title: 'About us', audience: 'public' }, { slug: 'rules', title: 'Rules', audience: 'public' }]);
+    expect(s.pages()).toEqual([{ slug: 'about-us', title: 'About us' }, { slug: 'rules', title: 'Rules' }]);
     expect(s.find('rules')?.title).toBe('Rules');
     expect(s.find('nope')).toBeUndefined();
   });

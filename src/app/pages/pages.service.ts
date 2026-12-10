@@ -12,37 +12,9 @@ export const PAGE_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 /** At most this many entries are read; a menu is not a catalogue. */
 export const MAX_PAGES = 12;
 
-/** Who a page is for. `public`: anyone. `guests`: only signed-out visitors. `members`: any
- *  signed-in account. `mod` / `admin` / `superadmin`: that role or above. Missing means `public`.
- *  This decides what the menu lists and whether the route opens; it is NOT access control,
- *  because the page file is a static asset anyone can request, so a page holds nothing secret. */
-export const PAGE_AUDIENCES = ['public', 'guests', 'members', 'mod', 'admin', 'superadmin'] as const;
-export type PageAudience = (typeof PAGE_AUDIENCES)[number];
-
 export interface PublicPage {
   readonly slug: string;
   readonly title: string;
-  readonly audience: PageAudience;
-}
-
-/** The slice of the session an audience rule needs (SessionService satisfies it). */
-export interface AudienceSession {
-  loggedIn(): boolean;
-  isMod(): boolean;
-  isAdminTier(): boolean;
-  isSuperadmin(): boolean;
-}
-
-/** Whether this viewer may open (and be offered) a page of the given audience. */
-export function audienceAllows(audience: PageAudience, s: AudienceSession): boolean {
-  switch (audience) {
-    case 'public': return true;
-    case 'guests': return !s.loggedIn();
-    case 'members': return s.loggedIn();
-    case 'mod': return s.loggedIn() && s.isMod();
-    case 'admin': return s.loggedIn() && s.isAdminTier();
-    case 'superadmin': return s.loggedIn() && s.isSuperadmin();
-  }
 }
 
 /** Indirected so unit tests can stub the network without touching native fetch. */
@@ -64,14 +36,11 @@ export const pagesFetcher = {
 /** Reads one raw index entry; null when it is not a usable page. */
 function toPage(raw: unknown): PublicPage | null {
   if (typeof raw !== 'object' || raw === null) return null;
-  const { slug, title, audience } = raw as { slug?: unknown; title?: unknown; audience?: unknown };
+  const { slug, title } = raw as { slug?: unknown; title?: unknown };
   if (typeof slug !== 'string' || !PAGE_SLUG_RE.test(slug)) return null;
   if (typeof title !== 'string') return null;
-  // An audience we do not know is dropped, never widened to public: fail closed.
-  const aud = audience === undefined ? 'public' : audience;
-  if (typeof aud !== 'string' || !(PAGE_AUDIENCES as readonly string[]).includes(aud)) return null;
   const t = title.trim();
-  return t && t.length <= 60 ? { slug, title: t, audience: aud as PageAudience } : null;
+  return t && t.length <= 60 ? { slug, title: t } : null;
 }
 
 /**
