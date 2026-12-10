@@ -30,10 +30,11 @@ import {
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 import { ViewReloadService } from '../view-reload.service';
 import { AnnouncementsService } from '../announcements/announcements.service';
+import { HomeAnnouncementsComponent } from '../announcements/home-announcements.component';
 import { MenuBarModeService } from './menu-bar-mode.service';
 import { WorkloadConsoleProbeService } from './workload-console-probe.service';
 import { AdminTasksProbeService } from './admin-tasks-probe.service';
-import { PagesService } from '../pages/pages.service';
+import { PagesService, audienceAllows } from '../pages/pages.service';
 
 /** A primary menubar entry. The router-outlet is the swappable content region, so
  *  selecting an entry navigates the host: Home -> the role-home remote ('/'),
@@ -127,7 +128,7 @@ function isHomeUrl(url: string): boolean {
 
 @Component({
   selector: '[menu]',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, HomeAnnouncementsComponent],
   host: {
     id: 'menu',
   },
@@ -270,6 +271,8 @@ export class MenuComponent {
     { label: 'Desktop governance', route: '/admin/desktop', testid: 'subnav-admin-desktop' },
     { label: 'Egress VPN', route: '/admin/egress-vpn', testid: 'subnav-admin-egress-vpn', show: () => this.session.isSuperadmin() },
     { label: 'Domains', route: '/admin/superadmin/domains', testid: 'subnav-admin-domains', show: () => this.session.isSuperadmin() },
+    { label: 'Public pages', route: '/admin/superadmin/pages', testid: 'subnav-admin-pages', show: () => this.session.isSuperadmin() },
+    { label: 'App settings', route: '/admin/superadmin/app-settings', testid: 'subnav-admin-app-settings', show: () => this.session.isSuperadmin() },
     { label: 'Anubis (bot gate)', route: '/admin/superadmin/anubis', testid: 'subnav-admin-anubis', show: () => this.session.isSuperadmin() },
     // HIDDEN tier: offered only once the capability probe succeeded.
     { label: 'Workload console', route: '/admin/workloads', testid: 'subnav-admin-workloads', show: () => this.workloadProbe.available() },
@@ -391,7 +394,7 @@ export class MenuComponent {
    *  the role-gated consoles for the identities that hold their role. */
   visibleNavEntries(): readonly NavEntry[] {
     const base = this.navEntries.filter(e => (e.visible ? e.visible() : true));
-    const pages = this.pages.pages();
+    const pages = this.pages.pages().filter(p => audienceAllows(p.audience, this.session));
     if (!pages.length) return base;
     // The domain's public pages sit right after Home, listed for everyone.
     const entries: NavEntry[] = pages.map(p => ({
