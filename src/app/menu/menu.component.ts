@@ -30,6 +30,7 @@ import {
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 import { ViewReloadService } from '../view-reload.service';
 import { AnnouncementsService } from '../announcements/announcements.service';
+import { HomeAnnouncementsComponent } from '../announcements/home-announcements.component';
 import { MenuBarModeService } from './menu-bar-mode.service';
 import { WorkloadConsoleProbeService } from './workload-console-probe.service';
 import { AdminTasksProbeService } from './admin-tasks-probe.service';
@@ -127,7 +128,7 @@ function isHomeUrl(url: string): boolean {
 
 @Component({
   selector: '[menu]',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, HomeAnnouncementsComponent],
   host: {
     id: 'menu',
   },

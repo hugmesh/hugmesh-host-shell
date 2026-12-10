@@ -168,6 +168,19 @@ describe('MenuComponent — universal nav menubar', () => {
       expect(component.serviceCardEntries().some((e) => e.route === '/p/about')).toBeFalse();
     });
 
+    it('lists them for every signed-in role (user, mod, admin, superadmin)', async () => {
+      await withPages([{ slug: 'about', title: 'About us' }]);
+      for (const r of [{}, { mod: true }, { admin: true }, { superadmin: true, mod: true }] as const) {
+        stub.isAdmin.set('admin' in r);
+        stub.isMod.set('mod' in r);
+        stub.isSuperadmin.set('superadmin' in r);
+        fixture.detectChanges();
+        const link = el.querySelector('[data-testid="nav-page-about"]') as HTMLAnchorElement;
+        expect(link).withContext(JSON.stringify(r)).toBeTruthy();
+        expect(link.getAttribute('data-route')).toBe('/p/about');
+      }
+    });
+
     it('adds nothing when the domain has no pages', () => {
       expect(navButtons().map((b) => b.textContent?.trim()))
         .toEqual(['Home', 'Mastodon', 'Matrix', 'Forum', 'Games']);
