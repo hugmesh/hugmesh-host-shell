@@ -3,13 +3,15 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from '../app.routes';
+import { pageAudienceGuard } from '../guards/page-audience.guard';
+import { SessionService } from '../session.service';
 import { PagesService, pagesFetcher } from './pages.service';
 
 /**
  * The menu pages must open inside the router outlet for everyone, signed in or not, whatever the
- * role. The page route carries NO guard (a domain's public pages are not role-gated), which the
- * first test pins; with no guard there is no per-role branch, so the real route table is driven
- * once through a real outlet (the per-role menu LISTING is covered in menu.component.spec).
+ * role. The page route carries one guard, the audience rule, and a PUBLIC page (the default)
+ * passes it for everyone; the per-audience matrix is page-audience.guard.spec and the per-role
+ * menu LISTING is menu.component.spec. Here the real route table is driven through a real outlet.
  */
 describe('public pages through the router outlet (all login states and roles)', () => {
   beforeEach(() => {
@@ -17,13 +19,16 @@ describe('public pages through the router outlet (all login states and roles)', 
     spyOn(pagesFetcher, 'body').and.resolveTo('<p>hello</p>');
     // only the page route: the federated remotes need native federation, which is not under test
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes.filter((r) => r.path === 'p/:slug' || r.path === 'welcome'))],
+      providers: [
+        provideRouter(routes.filter((r) => r.path === 'p/:slug' || r.path === 'welcome')),
+        { provide: SessionService, useValue: { session: () => null, pendingHydrate: () => null, loggedIn: () => false, isMod: () => false, isAdminTier: () => false, isSuperadmin: () => false } },
+      ],
     });
   });
 
-  it('the page route has no guards, so no login state or role can be turned away', () => {
+  it('the page route is guarded only by the audience rule (a public page opens for everyone)', () => {
     const r = routes.find((x) => x.path === 'p/:slug')!;
-    expect(r.canActivate ?? []).toEqual([]);
+    expect(r.canActivate).toEqual([pageAudienceGuard]);
     expect(r.canMatch ?? []).toEqual([]);
   });
 

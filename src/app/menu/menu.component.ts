@@ -34,7 +34,7 @@ import { HomeAnnouncementsComponent } from '../announcements/home-announcements.
 import { MenuBarModeService } from './menu-bar-mode.service';
 import { WorkloadConsoleProbeService } from './workload-console-probe.service';
 import { AdminTasksProbeService } from './admin-tasks-probe.service';
-import { PagesService } from '../pages/pages.service';
+import { PagesService, audienceAllows } from '../pages/pages.service';
 
 /** A primary menubar entry. The router-outlet is the swappable content region, so
  *  selecting an entry navigates the host: Home -> the role-home remote ('/'),
@@ -394,7 +394,7 @@ export class MenuComponent {
    *  the role-gated consoles for the identities that hold their role. */
   visibleNavEntries(): readonly NavEntry[] {
     const base = this.navEntries.filter(e => (e.visible ? e.visible() : true));
-    const pages = this.pages.pages();
+    const pages = this.pages.pages().filter(p => audienceAllows(p.audience, this.session));
     if (!pages.length) return base;
     // The domain's public pages sit right after Home, listed for everyone.
     const entries: NavEntry[] = pages.map(p => ({

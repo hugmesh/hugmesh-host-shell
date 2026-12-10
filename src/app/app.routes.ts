@@ -14,6 +14,7 @@ import { owncastGuard } from './guards/owncast.guard';
 import { gamesGuard } from './guards/games.guard';
 import { gamesAdminGuard } from './guards/games-admin.guard';
 import { roleHomeGuard } from './guards/role-home.guard';
+import { pageAudienceGuard } from './guards/page-audience.guard';
 
 /**
  * Host shell routes. Every feature path is a native-federation REMOTE (its own
@@ -208,6 +209,7 @@ export const routes: Routes = [
     // One of the domain's public static pages (assets/pages/index.json); an unknown slug says so.
     path: 'p/:slug',
     title: 'Page',
+    canActivate: [pageAudienceGuard],
     loadComponent: () =>
       import('./pages/static-page.component').then((m) => m.StaticPageComponent),
   },

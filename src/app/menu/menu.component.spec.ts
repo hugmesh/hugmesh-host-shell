@@ -181,6 +181,23 @@ describe('MenuComponent — universal nav menubar', () => {
       }
     });
 
+    it('lists a page only to its audience: members, admin-only and guests-only', async () => {
+      spyOn(pagesFetcher, 'index').and.resolveTo({ pages: [
+        { slug: 'mem', title: 'Members', audience: 'members' },
+        { slug: 'adm', title: 'Staff', audience: 'admin' },
+        { slug: 'gst', title: 'Join', audience: 'guests' },
+        { slug: 'all', title: 'Everyone' },
+      ] });
+      await TestBed.inject(PagesService).load();
+      const has = (slug: string) => !!el.querySelector(`[data-testid="nav-page-${slug}"]`);
+      stub.isAdmin.set(false); fixture.detectChanges();
+      expect([has('mem'), has('adm'), has('gst'), has('all')]).toEqual([true, false, false, true]);
+      stub.isAdmin.set(true); fixture.detectChanges();
+      expect(has('adm')).toBeTrue();
+      stub.loggedIn.set(false); stub.session.set(null); stub.isAdmin.set(false); fixture.detectChanges();
+      expect([has('mem'), has('adm'), has('gst'), has('all')]).toEqual([false, false, true, true]);
+    });
+
     it('adds nothing when the domain has no pages', () => {
       expect(navButtons().map((b) => b.textContent?.trim()))
         .toEqual(['Home', 'Mastodon', 'Matrix', 'Forum', 'Games']);
