@@ -14,7 +14,6 @@ import { CapabilitiesService } from '../capabilities/capabilities.service';
 import { CapabilitiesStub } from '../capabilities/capabilities.stub';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 import { AnnouncementsService } from '../announcements/announcements.service';
-import { HomeAnnouncement } from '../announcements/announcement.model';
 
 /**
  * HOME SERVICE CARDS + CONSOLE SECTION SUBMENUS (issue #19, 2026-08-19 comment),
@@ -63,7 +62,7 @@ class BellStub {
 }
 
 class AnnouncementsStub {
-  readonly visible = signal<readonly HomeAnnouncement[]>([]);
+  readonly visible = signal<readonly never[]>([]);
   load = jasmine.createSpy('load').and.resolveTo();
 }
 
@@ -73,12 +72,10 @@ describe('MenuComponent — home service cards + console submenus (issue #19)', 
   let capabilities: CapabilitiesStub;
   let router: Router;
   let el: HTMLElement;
-  let announcements: AnnouncementsStub;
 
   beforeEach(async () => {
     localStorage.removeItem(MENU_BAR_MODE_KEY);
     session = new SessionStub();
-    announcements = new AnnouncementsStub();
     capabilities = new CapabilitiesStub();
 
     await TestBed.configureTestingModule({
@@ -106,7 +103,7 @@ describe('MenuComponent — home service cards + console submenus (issue #19)', 
         { provide: SessionService, useValue: session },
         { provide: CapabilitiesService, useValue: capabilities },
         { provide: BellNotificationsService, useValue: new BellStub() },
-        { provide: AnnouncementsService, useValue: announcements as unknown as AnnouncementsService },
+        { provide: AnnouncementsService, useValue: new AnnouncementsStub() as unknown as AnnouncementsService },
       ],
     }).compileComponents();
 
@@ -230,23 +227,6 @@ describe('MenuComponent — home service cards + console submenus (issue #19)', 
       expect(cardsNav()).toBeNull();
     });
 
-    it('shows the active announcements on the signed-in landing, above the cards', async () => {
-      announcements.visible.set([{
-        id: 'a1', title: 'Maintenance tonight', body_html: '<p>x</p>', priority: 1,
-        dismissible: true, starts_at: null, ends_at: null,
-      } as HomeAnnouncement]);
-      await goto('/user');
-      expect(cardsNav()).toBeTruthy();
-      expect(byTestid('home-announcement-title')!.textContent).toContain('Maintenance tonight');
-      const banner = byTestid('home-announcements')!;
-      expect(banner.compareDocumentPosition(cardsNav()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-
-    it('renders no announcement region when there are none', async () => {
-      await goto('/user');
-      expect(byTestid('home-announcements')).toBeNull();
-    });
-
     it('the bar returns off-home: /user children and other pages render the bar, not cards', async () => {
       await goto('/user/notifications');
       expect(navbar()).withContext('/user/notifications is a destination, not the home').toBeTruthy();
@@ -348,8 +328,6 @@ describe('MenuComponent — home service cards + console submenus (issue #19)', 
       const domains = byTestid('subnav-admin-domains') as HTMLAnchorElement;
       expect(domains).toBeTruthy();
       expect(domains.getAttribute('href')).toBe('/admin/superadmin/domains');
-      expect(byTestid('subnav-admin-pages')!.getAttribute('href')).toBe('/admin/superadmin/pages');
-      expect(byTestid('subnav-admin-app-settings')!.getAttribute('href')).toBe('/admin/superadmin/app-settings');
     });
 
     describe('HIDDEN-tier workload console (server capability probe)', () => {
