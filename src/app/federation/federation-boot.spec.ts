@@ -1,6 +1,8 @@
 import {
   EAGER_REMOTES,
+  FEDERATION_MANIFEST_GLOBAL,
   bootFederation,
+  publishFederationManifest,
   splitEagerRemotes,
 } from './federation-boot';
 import {
@@ -186,5 +188,51 @@ describe('federation boot — gated remotes are DEFERRED, not eagerly fetched', 
       expect(deferredRemoteEntry('admin')).toBeUndefined();
       expect(deferredRemoteEntry('login')).toBe('/login/remoteEntry.json');
     });
+  });
+});
+
+describe('publishFederationManifest — remotes learn each other\'s remoteEntry (decision 35, option B)', () => {
+  const MAP: RemotesMap = { login: '/login/remoteEntry.json', wiki: '/wiki/remoteEntry.json' };
+  const read = (): RemotesMap | undefined =>
+    (globalThis as unknown as Record<string, RemotesMap | undefined>)[FEDERATION_MANIFEST_GLOBAL];
+
+  afterEach(() => {
+    delete (globalThis as unknown as Record<string, unknown>)[FEDERATION_MANIFEST_GLOBAL];
+  });
+
+  it('publishes the FULL resolved map, eager and deferred alike', () => {
+    publishFederationManifest(MAP);
+    expect(read()).toEqual(MAP);
+  });
+
+  it('is frozen and cannot be reassigned by a remote', () => {
+    publishFederationManifest(MAP);
+    expect(Object.isFrozen(read())).toBeTrue();
+    expect(() => {
+      'use strict';
+      (globalThis as unknown as Record<string, unknown>)[FEDERATION_MANIFEST_GLOBAL] = {};
+    }).toThrow();
+    expect(read()).toEqual(MAP);
+  });
+
+  it('is published BEFORE federation initializes, so the first remote already finds it', async () => {
+    let seenAtInit: RemotesMap | undefined;
+    await bootFederation({
+      resolveRemotes: async () => MAP,
+      setDeferred: () => undefined,
+      init: async () => {
+        seenAtInit = read();
+      },
+    });
+    expect(seenAtInit).toEqual(MAP);
+  });
+
+  it('a boot with an empty manifest publishes an empty map (dark, not absent)', async () => {
+    await bootFederation({
+      resolveRemotes: async () => ({}),
+      setDeferred: () => undefined,
+      init: async () => undefined,
+    });
+    expect(read()).toEqual({});
   });
 });
