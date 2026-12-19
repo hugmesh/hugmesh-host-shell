@@ -20,6 +20,32 @@ export interface FederationBootDeps {
   readonly setDeferred?: (remotes: RemotesMap) => void;
   /** Initialize native-federation. Receives the EAGER remotes only. */
   readonly init?: (remotes: RemotesMap) => Promise<unknown>;
+  /** Publish the FULL resolved manifest for remotes to read (decision 35, option B). */
+  readonly publish?: (all: RemotesMap) => void;
+}
+
+/**
+ * The global a remote reads to learn another remote's `remoteEntry` URL (decision 35,
+ * option B; the operator chose the thorough option on 2026-12-18, superseding the
+ * 2026-09-17 "each consumer hardcodes it").
+ *
+ * The shell publishes the manifest it RESOLVED (dynamic-first, static floor), so a remote
+ * never has to copy a deployment detail. It is a name -> remoteEntry URL map of public
+ * bundle paths, the same data the shell already serves; gating is unchanged (route guards,
+ * gateway, BFF). Frozen and non-writable: a remote cannot rewrite what another remote
+ * loads. Consumers should still fall back to their own literal when the global is absent
+ * (a standalone dev shell, the offline e2e harness) and degrade as they do today.
+ */
+export const FEDERATION_MANIFEST_GLOBAL = '__HUG_FEDERATION_MANIFEST__';
+
+/** Publish `all` on `globalThis` once per boot; a re-boot (tests) replaces it. */
+export function publishFederationManifest(all: RemotesMap): void {
+  Object.defineProperty(globalThis, FEDERATION_MANIFEST_GLOBAL, {
+    value: Object.freeze({ ...all }),
+    writable: false,
+    enumerable: false,
+    configurable: true,
+  });
 }
 
 /**
@@ -62,8 +88,12 @@ export async function bootFederation(deps: FederationBootDeps = {}): Promise<voi
   const resolveRemotes = deps.resolveRemotes ?? (() => resolveRemotesMap());
   const setDeferred = deps.setDeferred ?? setDeferredRemotes;
   const init = deps.init ?? ((remotes: RemotesMap) => initFederation(remotes));
+  const publish = deps.publish ?? publishFederationManifest;
 
-  const { eager, deferred } = splitEagerRemotes(await resolveRemotes());
+  const all = await resolveRemotes();
+  // Before init: a remote loaded by the very first route must already find the map.
+  publish(all);
+  const { eager, deferred } = splitEagerRemotes(all);
   setDeferred(deferred);
   await init(eager);
 }
