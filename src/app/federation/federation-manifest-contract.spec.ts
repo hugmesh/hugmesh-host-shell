@@ -3,14 +3,14 @@ import PROD_MANIFEST from '../../assets/federation.manifest.prod.json';
 import type { RemotesMap } from './federation-bootstrap';
 
 /**
- * DECISION 35 — operator, 2026-09-17 (hugmesh/hugmesh-generator#347), REVISED 2026-12-18.
+ * DECISION 35 — operator, 2026-09-17 (hugmesh/hugmesh-generator#347).
  *
- * 2026-09-17: "Each consumer HARDCODES `/login/remoteEntry.json` and degrades to the
- * `?returnTo=` link." 2026-12-18: the operator chose the more thorough option, B: the
- * shell publishes its resolved manifest on `globalThis.__HUG_FEDERATION_MANIFEST__`
- * (see federation-boot.ts) so a remote can ask instead of copying a deployment detail.
- * The hardcoded literal stays as the FALLBACK for a standalone dev shell and the offline
- * e2e harness (no shell, no global), which is why the pin below still matters.
+ * "Each consumer HARDCODES `/login/remoteEntry.json` and degrades to the
+ * `?returnTo=` link." The alternatives where the shell publishes the URL to its
+ * consumers — a `window.__HUG_*` global, a manifest fetch, a BFF endpoint, a
+ * config knob — were put to the operator and DECLINED. Do not reintroduce one
+ * here because the duplication below looks like it wants a single source: the
+ * duplication IS the answer, and this file is the price of it.
  *
  * That answer makes THIS repo the owner of a literal that hugmesh-login-ui,
  * hugmesh-forum-ui, hugmesh-mod-ui and hugmesh-wiki-ui each copy into their own
