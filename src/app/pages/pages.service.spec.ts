@@ -1,11 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 
-import { MAX_PAGES, PAGE_SLUG_RE, PagesService, pagesFetcher } from './pages.service';
+import {
+  MAX_PAGES,
+  PAGE_SLUG_RE,
+  PagesService,
+  PublicPage,
+  mergePages,
+  pagesFetcher,
+  toLivePage,
+} from './pages.service';
 
 describe('PagesService', () => {
   const make = () => TestBed.inject(PagesService);
   const load = async (raw: unknown) => {
     spyOn(pagesFetcher, 'index').and.resolveTo(raw);
+    spyOn(pagesFetcher, 'live').and.resolveTo(null);
     const s = make();
     await s.load();
     return s;
@@ -59,5 +68,68 @@ describe('PagesService', () => {
     const s = make();
     await Promise.all([s.load(), s.load()]);
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('live pages', () => {
+  const stat = (slug: string, title = slug): PublicPage => ({ slug, title, audience: 'public' });
+  const live = (slug: string, title = slug): PublicPage =>
+    toLivePage({ slug, title, audience: 'public', html: `<p>${slug}</p>`, module: 'wiki' }) as PublicPage;
+
+  it('turns a live entry into a page with its body and module, and skips one with no html', () => {
+    const p = toLivePage({ slug: 'wiki', title: 'Wiki', html: '<p>x</p>', module: 'wiki' });
+    expect(p).toEqual({ slug: 'wiki', title: 'Wiki', audience: 'public', source: 'live', html: '<p>x</p>', module: 'wiki' });
+    expect(toLivePage({ slug: 'wiki', title: 'Wiki', entry: './Page' })).toBeNull();
+    expect(toLivePage({ slug: '../x', title: 'Bad', html: 'a' })).toBeNull();
+  });
+
+  it('adds a live page that has no static twin, after the static ones', () => {
+    const out = mergePages([stat('about')], [live('wiki')], {});
+    expect(out.map((p) => p.slug)).toEqual(['about', 'wiki']);
+    expect(out[1].source).toBe('live');
+  });
+
+  it('keeps the static copy when both exist and nothing was chosen (static wins)', () => {
+    const out = mergePages([stat('about', 'Static')], [live('about', 'Live')], {});
+    expect(out).toEqual([stat('about', 'Static')]);
+  });
+
+  it("shows the live copy, in the static page's place, when the admin chose live", () => {
+    const out = mergePages([stat('a'), stat('about', 'Static'), stat('z')], [live('about', 'Live')], { about: 'live' });
+    expect(out.map((p) => p.slug)).toEqual(['a', 'about', 'z']);
+    expect(out[1].title).toBe('Live');
+    expect(out[1].source).toBe('live');
+  });
+
+  it('an explicit static choice, or an unknown value, keeps the static copy', () => {
+    expect(mergePages([stat('about', 'S')], [live('about', 'L')], { about: 'static' })[0].title).toBe('S');
+    expect(mergePages([stat('about', 'S')], [live('about', 'L')], { about: 'both' })[0].title).toBe('S');
+  });
+
+  it('caps the merged list at MAX_PAGES', () => {
+    const statics = Array.from({ length: MAX_PAGES - 1 }, (_, i) => stat(`s${i}`));
+    const out = mergePages(statics, [live('l1'), live('l2'), live('l3')], {});
+    expect(out.length).toBe(MAX_PAGES);
+    expect(out.map((p) => p.slug)).toContain('l1');
+    expect(out.map((p) => p.slug)).not.toContain('l2');
+  });
+
+  it('load() merges the federation answer and still works when it fails', async () => {
+    spyOn(pagesFetcher, 'index').and.resolveTo({ pages: [{ slug: 'about', title: 'About' }] });
+    spyOn(pagesFetcher, 'live').and.resolveTo({
+      pages: [{ slug: 'about', title: 'Live about', html: '<p>l</p>' }, { slug: 'wiki', title: 'Wiki', html: '<p>w</p>' }],
+      prefer: { about: 'live' },
+    });
+    const s = TestBed.inject(PagesService);
+    await s.load();
+    expect(s.pages().map((p) => [p.slug, p.title])).toEqual([['about', 'Live about'], ['wiki', 'Wiki']]);
+  });
+
+  it('a failing live read leaves the static pages alone', async () => {
+    spyOn(pagesFetcher, 'index').and.resolveTo({ pages: [{ slug: 'about', title: 'About' }] });
+    spyOn(pagesFetcher, 'live').and.rejectWith(new Error('down'));
+    const s = TestBed.inject(PagesService);
+    await s.load();
+    expect(s.pages().map((p) => p.slug)).toEqual(['about']);
   });
 });
