@@ -1,10 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import {
-  ShellOptionsService,
-  parseMenuPlacement,
-  shellOptionsFetcher,
-} from './shell-options.service';
+import { ShellOptionsService, shellOptionsFetcher } from './shell-options.service';
 
 describe('ShellOptionsService', () => {
   const make = () => TestBed.inject(ShellOptionsService);
@@ -41,31 +37,5 @@ describe('ShellOptionsService', () => {
     const s = make();
     await Promise.all([s.load(), s.load()]);
     expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('puts the menu on top by default', () => {
-    expect(make().menuPlacement()).toBe('top');
-  });
-
-  for (const p of ['top', 'left', 'right', 'bottom'] as const) {
-    it(`reads menuPlacement ${p}`, async () => {
-      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ menuPlacement: p });
-      const s = make();
-      await s.load();
-      expect(s.menuPlacement()).toBe(p);
-    });
-  }
-
-  for (const raw of ['Left', 'sideways', 3, null, undefined, {}]) {
-    it(`falls back to top for menuPlacement ${JSON.stringify(raw)}`, () => {
-      expect(parseMenuPlacement(raw)).toBe('top');
-    });
-  }
-
-  it('falls back to top when the file cannot be read', async () => {
-    spyOn(shellOptionsFetcher, 'fetch').and.rejectWith(new Error('shell-options 404'));
-    const s = make();
-    await s.load();
-    expect(s.menuPlacement()).toBe('top');
   });
 });

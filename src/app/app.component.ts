@@ -10,7 +10,6 @@ import { StatusGateComponent } from './account-status/status-gate.component';
 import { NotificationToastComponent } from './notification-toast.component';
 import { NotificationToastService } from './notification-toast.service';
 import { SessionService } from './session.service';
-import { ShellOptionsService } from './shell-options/shell-options.service';
 
 @Component({
   selector: '[app-root]',
@@ -27,13 +26,10 @@ import { ShellOptionsService } from './shell-options/shell-options.service';
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss',
-  // The domain's menu placement, for the stylesheets (app + menu) to lay out by.
-  host: { '[attr.data-menu-placement]': 'placement()' },
 })
 export class AppComponent implements OnDestroy {
   private readonly doc = inject(DOCUMENT);
   private readonly session = inject(SessionService);
-  protected readonly placement = inject(ShellOptionsService).menuPlacement;
   private readonly notificationToastService = inject(NotificationToastService);
 
   constructor() {

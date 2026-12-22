@@ -4,17 +4,6 @@ import { Injectable, signal } from '@angular/core';
  *  each domain sets its own file; the Studio writes it from its "public greeter" option. */
 export const SHELL_OPTIONS_URL = 'assets/shell-options.json';
 
-/** Where the main menu sits. `top` is the shipped layout and the default; `left` and `right`
- *  make it a sidebar on wide screens (a narrow screen always keeps the collapsing top bar);
- *  `bottom` pins it under the page like a phone tab bar. */
-export type MenuPlacement = 'top' | 'left' | 'right' | 'bottom';
-export const MENU_PLACEMENTS: readonly MenuPlacement[] = ['top', 'left', 'right', 'bottom'];
-
-/** Untrusted file value -> a placement, or `top` for anything that is not exactly one. */
-export function parseMenuPlacement(raw: unknown): MenuPlacement {
-  return MENU_PLACEMENTS.includes(raw as MenuPlacement) ? (raw as MenuPlacement) : 'top';
-}
-
 /** Indirected so unit tests can stub the network without touching native fetch. */
 export const shellOptionsFetcher = {
   fetch: (): Promise<unknown> =>
@@ -38,25 +27,16 @@ export class ShellOptionsService {
   /** True when anonymous visitors land on the public greeter instead of the sign-in page. */
   readonly publicGreeter = this.greeter.asReadonly();
 
-  private readonly placement = signal<MenuPlacement>('top');
-
-  /** Where this domain wants its main menu. `top` unless the file says otherwise. */
-  readonly menuPlacement = this.placement.asReadonly();
-
   private inFlight: Promise<void> | null = null;
 
   load(): Promise<void> {
     this.inFlight ??= shellOptionsFetcher
       .fetch()
       .then((raw) => {
-        const o = (raw ?? {}) as { publicGreeter?: unknown; menuPlacement?: unknown };
+        const o = (raw ?? {}) as { publicGreeter?: unknown };
         this.greeter.set(o.publicGreeter === true);
-        this.placement.set(parseMenuPlacement(o.menuPlacement));
       })
-      .catch(() => {
-        this.greeter.set(false);
-        this.placement.set('top');
-      });
+      .catch(() => this.greeter.set(false));
     return this.inFlight;
   }
 }
