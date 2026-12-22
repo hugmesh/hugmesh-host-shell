@@ -266,15 +266,15 @@ describe('Header chrome axis (--sd-header-*)', () => {
   });
 
   it('drops the brand display face for operator text, keeping the sans stack', async () => {
-    // The display face is chosen for one short wordmark; operator text is
+    // 'More Sugar' is a thin cut chosen for one short wordmark; operator text is
     // arbitrary — a sentence, a domain, another language.
     const themed = await mount({ '--sd-header-content': "'Council of the Ninth Ward'" });
-    expect(getComputedStyle(themed.querySelector('h1')!).fontFamily).not.toContain('ui-rounded');
+    expect(getComputedStyle(themed.querySelector('h1')!).fontFamily).not.toContain('More Sugar');
   });
 
   it('keeps the brand display face for the shipped wordmark', async () => {
     const header = await mount();
-    expect(getComputedStyle(header.querySelector('h1')!).fontFamily).toContain('ui-rounded');
+    expect(getComputedStyle(header.querySelector('h1')!).fontFamily).toContain('More Sugar');
   });
 
   it('NEVER removes the control cluster — a theme may restyle chrome, not lock the user out', async () => {

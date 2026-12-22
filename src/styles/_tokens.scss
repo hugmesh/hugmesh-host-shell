@@ -22,12 +22,10 @@ $font-sans:  Arial, Helvetica, sans-serif;
 // <code>/keys/ids rendered proportionally). Matches the canonical HugMesh
 // mono the fleet standardises on (ui-monospace precedent).
 $font-mono:  ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
-// Display/wordmark font. No font file is shipped: the default is the platform's
-// own rounded face (ui-rounded on Apple systems, Arial Rounded MT Bold where
-// installed), then the sans stack. A deployment that wants its own display
-// face supplies the @font-face and sets --hug-font-display (the same way a
-// theme sets --hug-font-sans), so nothing here changes for it.
-$font-fancy: var(--hug-font-display, ui-rounded, 'Arial Rounded MT Bold', #{$font-sans});
+// Display/wordmark font. 'More Sugar' is the shipped-and-preloaded brand face
+// wired via the @font-face in styles.scss (src/assets/MoreSugar-Thin.ttf); it
+// falls back to the sans stack until the font loads (font-display:swap).
+$font-fancy: 'More Sugar', $font-sans;
 
 $radius-sm:   0.5rem;
 $radius-md:   0.75rem;
