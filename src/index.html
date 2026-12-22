@@ -51,6 +51,13 @@
          NOTE: keep literal tag tokens out of this comment — the Angular index
          writer injects es-module-shims config after the first such token. -->
     <link rel="stylesheet" href="hug-theme.css" />
+    <!-- Runtime globals (the games origin for the 3D chat room), written at
+         container start by docker-entrypoint.d/40-hug-games-origin.sh from
+         HUG_GAMES_URL and served no-store by nginx.conf. Same-origin, so
+         script-src self covers it; nginx adds the nonce like every other
+         script open-tag. Under ng serve the file is absent and the request
+         404s harmlessly: the remote then keeps its own default. -->
+    <script src="hug-runtime.js"></script>
   </head>
   <body>
     <div app-root></div>

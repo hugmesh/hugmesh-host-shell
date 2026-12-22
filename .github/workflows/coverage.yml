@@ -124,6 +124,11 @@ jobs:
       # loosened. Node built-ins only, so it runs before `npm ci`.
       - name: Served CSP gate
         run: node --test scripts/check-nginx-csp.test.mjs
+      # 40-hug-games-origin.sh: a bare https HUG_GAMES_URL sets the 3D chat
+      # global and the CSP frame-src source; anything else is refused and
+      # leaves frame-src at 'self'.
+      - name: Games origin hook gate
+        run: node --test scripts/check-games-origin-hook.test.mjs
       # Release version gate. scripts/release-version.sh is the guard
       # release.yml runs before it publishes an image; its test also runs it
       # against this repo's own package.json and package-lock.json, so a PR

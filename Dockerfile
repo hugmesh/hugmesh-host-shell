@@ -159,6 +159,11 @@ COPY ./nginx.conf /etc/nginx/conf.d/default.conf
 #### COPY output exits 1. --chmod needs BuildKit, which the stack always sets
 #### (Makefile: DOCKER_BUILDKIT=1).
 COPY --chmod=0755 docker-entrypoint.d/50-hug-theme.sh /docker-entrypoint.d/50-hug-theme.sh
+#### runtime GAMES ORIGIN: writes /tmp/hug-runtime.js (the __HUG_GAMES_URL__
+#### global) and /tmp/hug-games-origin.conf (the CSP frame-src source nginx.conf
+#### includes) from $HUG_GAMES_URL. It always writes both, so nginx's include
+#### never meets a missing file.
+COPY --chmod=0755 docker-entrypoint.d/40-hug-games-origin.sh /docker-entrypoint.d/40-hug-games-origin.sh
 #### The docroot is NOT writable for uid 101 on nginx-unprivileged, so the hook
 #### writes to /tmp (its HUG_THEME_OUT seam) and nginx serves it through the
 #### exact-match `location = /hug-theme.css` alias in nginx.conf. Without this
