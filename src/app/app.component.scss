@@ -25,14 +25,9 @@ footer[personal-footer] {
 // `top` is the plain column above. A narrow screen keeps it too: the bar collapses behind its
 // toggler there, and a sidebar would eat the page.
 //
-// Only the BAR is docked. On the signed-in home the same element holds the service cards
-// (`.home-cards`, menu.component.ts), a page-wide grid that can be taller than the screen: docked
-// at the side it squeezed the page to nothing, pinned at the bottom it covered it. There it keeps
-// its place above the page in every placement.
-//
 // bottom: the menu moves under the page, pinned like a phone tab bar. The footer stays last.
 :host([data-menu-placement='bottom']) {
-  > [menu]:not(.home-cards) {
+  > [menu] {
     order: 1;
     // A short page leaves the bar at the bottom of the screen, not under a gap-less stub.
     margin-block-start: auto;
@@ -40,7 +35,7 @@ footer[personal-footer] {
     bottom: 0;
     z-index: 20;
   }
-  > [menu]:not(.home-cards) ~ footer[personal-footer] { order: 2; margin-block-start: 0; }
+  > footer[personal-footer] { order: 2; margin-block-start: 0; }
 }
 
 // left / right: a sidebar beside the page, wide screens only.
@@ -61,9 +56,6 @@ footer[personal-footer] {
     }
     > main { grid-row: 3 / span 2; min-width: 0; }
     > footer[personal-footer] { grid-column: 1 / -1; grid-row: 5; margin-block-start: 0; }
-
-    > [menu].home-cards { grid-column: 1 / -1; grid-row: 3; position: static; align-self: auto; }
-    > [menu].home-cards ~ main { grid-column: 1 / -1; grid-row: 4; }
   }
   :host([data-menu-placement='left']) {
     grid-template-columns: auto minmax(0, 1fr);
