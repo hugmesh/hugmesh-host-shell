@@ -45,9 +45,7 @@ export class StaticPageComponent {
     }
     this.page.set(found);
     try {
-      const html = found.source === 'live' && found.html !== undefined
-        ? found.html
-        : await pagesFetcher.body(found.slug);
+      const html = await pagesFetcher.body(found.slug);
       this.srcdoc.set(this.sanitizer.bypassSecurityTrustHtml(wrap(html)));
       this.state.set('ready');
     } catch {
