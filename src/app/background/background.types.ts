@@ -13,6 +13,7 @@
  * unit-testable rather than "looks fine on my machine". {@link BackgroundComponent}
  * owns the effects.
  */
+import { CANVAS_EFFECT_IDS, CanvasEffectId } from './canvas-effects';
 import { ThemePalette, hexToInt } from './theme-tokens';
 
 /**
@@ -41,7 +42,17 @@ export const BACKGROUND_EFFECT_IDS: readonly BackgroundEffectId[] = ['fog', 'wav
  * to switch off. `null` is a third state — the theme said nothing — in which the
  * shell's own default (the animated wash) applies.
  */
-export type ThemeBackgroundEffect = BackgroundEffectId | 'gradient' | 'none';
+export type CanvasThemeEffect = `canvas-${CanvasEffectId}`;
+export type ThemeBackgroundEffect = BackgroundEffectId | CanvasThemeEffect | 'gradient' | 'none';
+
+/** True for a `canvas-<id>` declaration this build renders (see canvas-effects.ts). */
+export function isCanvasThemeEffect(effect: ThemeBackgroundEffect | null): effect is CanvasThemeEffect {
+  return (
+    effect !== null &&
+    effect.startsWith('canvas-') &&
+    (CANVAS_EFFECT_IDS as readonly string[]).includes(effect.slice('canvas-'.length))
+  );
+}
 
 /**
  * The custom properties the declaration arrives on, in the order they are tried.
@@ -90,6 +101,10 @@ export function parseThemeBackgroundEffect(raw: unknown): ThemeBackgroundEffect 
   if (value.startsWith('vanta-')) {
     const id = value.slice('vanta-'.length);
     if ((BACKGROUND_EFFECT_IDS as readonly string[]).includes(id)) return id as BackgroundEffectId;
+  }
+  if (value.startsWith('canvas-')) {
+    const id = value.slice('canvas-'.length);
+    if ((CANVAS_EFFECT_IDS as readonly string[]).includes(id)) return `canvas-${id}` as CanvasThemeEffect;
   }
   return 'gradient';
 }

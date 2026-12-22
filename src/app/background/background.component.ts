@@ -13,11 +13,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { CanvasEffectHandle, createCanvasEffect, isCanvasEffectId } from './canvas-effects';
 import {
   BackgroundEffectId,
   THEME_EFFECT_TOKENS,
   ThemeBackgroundEffect,
   isBackgroundEffect,
+  isCanvasThemeEffect,
   parseThemeBackgroundEffect,
   vantaOptionsFor,
 } from './background.types';
@@ -118,6 +120,7 @@ export class BackgroundComponent implements OnInit, AfterViewInit, OnDestroy {
   /** `--sd-bg-effect: none` — the wash at rest: same colours, zero motion. */
   readonly flat = computed(() => this.themeEffect() === 'none');
 
+  private canvasHandle: CanvasEffectHandle | null = null;
   private instance: VantaInstance | null = null;
   private instanceEffect: BackgroundEffectId | null = null;
   /** Monotonic token so a slow lazy import cannot revive an effect already switched away from. */
@@ -135,6 +138,7 @@ export class BackgroundComponent implements OnInit, AfterViewInit, OnDestroy {
     // cannot push fog's options into waves.
     effect(() => {
       const palette = this.palette();
+      this.canvasHandle?.setPalette(palette);
       const running = this.instance;
       const id = this.instanceEffect;
       if (!running || !id || id !== this.themeEffect()) return;
@@ -208,6 +212,8 @@ export class BackgroundComponent implements OnInit, AfterViewInit, OnDestroy {
     const declared = this.themeEffect();
     if (isBackgroundEffect(declared) && !this.paused()) {
       await this.startEffect(declared);
+    } else if (isCanvasThemeEffect(declared) && !this.paused()) {
+      this.startCanvasEffect(declared.slice('canvas-'.length));
     }
     // 'gradient' / 'none' / null need nothing: the wash is CSS and has been painted
     // since load ('none' merely stills it, via the is-flat class).
@@ -264,8 +270,35 @@ export class BackgroundComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * A canvas-2D effect: no WebGL, no chunk to load. Unlike Vanta it keeps the wash
+   * underneath (the canvas is transparent), and under reduced motion it still draws one
+   * still frame rather than nothing.
+   */
+  private startCanvasEffect(id: string): void {
+    if (!isCanvasEffectId(id) || typeof document === 'undefined') return;
+    const stage = this.stage().nativeElement;
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('data-testid', 'background-canvas');
+    stage.appendChild(canvas);
+    this.zone.runOutsideAngular(() => {
+      const handle = createCanvasEffect(id, canvas, this.palette(), {
+        reducedMotion: this.reducedMotion(),
+      });
+      this.canvasHandle = {
+        stop: () => {
+          handle.stop();
+          canvas.remove();
+        },
+        setPalette: (p) => handle.setPalette(p),
+      };
+    });
+  }
+
   private stopEffect(): void {
     this.startToken++;
+    this.canvasHandle?.stop();
+    this.canvasHandle = null;
     const instance = this.instance;
     this.instance = null;
     this.instanceEffect = null;
@@ -307,7 +340,7 @@ export class BackgroundComponent implements OnInit, AfterViewInit, OnDestroy {
     const onChange = (event: MediaQueryListEvent) => {
       this.zone.run(() => {
         this.reducedMotion.set(event.matches);
-        if (event.matches) this.stopEffect();
+        if (event.matches && !isCanvasThemeEffect(this.themeEffect())) this.stopEffect();
         else void this.applyEffect();
       });
     };
