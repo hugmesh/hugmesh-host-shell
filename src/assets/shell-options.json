@@ -1,3 +1,4 @@
 {
-  "publicGreeter": false
+  "publicGreeter": false,
+  "menuPlacement": "top"
 }
