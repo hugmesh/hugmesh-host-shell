@@ -131,6 +131,9 @@ function isHomeUrl(url: string): boolean {
   imports: [RouterLink, RouterLinkActive, HomeAnnouncementsComponent],
   host: {
     id: 'menu',
+    // The signed-in home renders the service cards here, not the bar: the shell's menu
+    // placement (app.component.scss) docks the bar only.
+    '[class.home-cards]': 'homeCardsActive()',
   },
   templateUrl: './menu.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
