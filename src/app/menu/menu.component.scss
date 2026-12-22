@@ -324,3 +324,22 @@ nav.navbar {
     cursor: not-allowed;
   }
 }
+
+// ── MENU PLACEMENT: left / right sidebar (wide screens; app.component.scss owns the grid) ──
+// The bar stacks: entries in one column, the console submenu under them at the bar's own width.
+@media (min-width: #{t.$bp-lg}) {
+  :host-context([data-menu-placement='left']),
+  :host-context([data-menu-placement='right']) {
+    nav.navbar {
+      flex-direction: column;
+      align-items: stretch;
+      width: 15rem;
+      margin: 0.5rem;
+      padding: 0.5rem;
+    }
+    .navbar-collapse { flex-direction: column; align-items: stretch; }
+    .navbar-nav, .account-nav { flex-direction: column; }
+    .nav-submenu { flex: 0 0 auto; flex-direction: column; justify-content: flex-start; }
+    .navbar-nav > .nav-item > .field-help { max-width: none; }
+  }
+}
