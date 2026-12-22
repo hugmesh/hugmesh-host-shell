@@ -94,3 +94,28 @@ test('the parser ignores a CSP that appears only in a comment', () => {
   const onlyComment = `server {\n  # add_header Content-Security-Policy "connect-src ${AGENT_ORIGIN}" always;\n}\n`;
   assert.deepEqual(servedPolicies(onlyComment), []);
 });
+
+// ── frame-src: the games origin for the 3D chat iframe ──────────────────────
+// The Matrix remote's chat3d room frames the games portal. It runs under this
+// document, so this header has to admit that origin, and only that origin:
+// 'self' plus $games_frame_src, which docker-entrypoint.d/40-hug-games-origin.sh
+// sets from HUG_GAMES_URL (a bare https origin it validates, or "").
+test('every served policy sets frame-src to exactly self and the games origin', () => {
+  for (const p of policies) {
+    assert.deepEqual(directive(p, 'frame-src'), ["'self'", '$games_frame_src'], `frame-src in: ${p}`);
+  }
+});
+
+test('nginx.conf includes the file that sets $games_frame_src, before any location', () => {
+  const code = conf.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  const inc = code.indexOf('include /tmp/hug-games-origin.conf;');
+  assert.ok(inc >= 0, 'no include of /tmp/hug-games-origin.conf');
+  assert.ok(inc < code.indexOf('location '), 'the include must sit at server level, before the locations');
+});
+
+test('nginx.conf serves /hug-runtime.js no-store from the hook output', () => {
+  const m = conf.match(/location = \/hug-runtime\.js \{([^}]*)\}/);
+  assert.ok(m, 'no exact-match location for /hug-runtime.js');
+  assert.match(m[1], /alias \/tmp\/hug-runtime\.js;/);
+  assert.match(m[1], /Cache-Control "no-store"/);
+});
