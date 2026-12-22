@@ -338,8 +338,11 @@ nav.navbar {
       padding: 0.5rem;
     }
     .navbar-collapse { flex-direction: column; align-items: stretch; }
-    .navbar-nav, .account-nav { flex-direction: column; }
+    .navbar-nav, .account-nav { flex-direction: column; margin-inline-start: 0 !important; }
     .nav-submenu { flex: 0 0 auto; flex-direction: column; justify-content: flex-start; }
     .navbar-nav > .nav-item > .field-help { max-width: none; }
+    // The icon sits at the sidebar's edge: hang its help bubbles inward, not centred.
+    .reload-btn__help,
+    .menubar-dismiss__help { inset-inline-start: 0; translate: 0 0; text-align: start; max-width: 13rem; }
   }
 }
