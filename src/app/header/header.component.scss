@@ -233,8 +233,8 @@ hug-header-controls {
 
 h1 {
   min-width: 0;
-  // The brand wordmark renders in the display face ('More Sugar', wired via the
-  // @font-face in styles.scss); falls back to the sans stack until it loads.
+  // The brand wordmark renders in the display face ($font-fancy: the platform's
+  // rounded face, or a deployment's own via --hug-font-display).
   font-family: t.$font-fancy;
   // Header-LOCAL size (the global h1 clamp in styles.scss keeps serving the
   // routed pages): a tighter clamp than the old 1.4rem–3rem page-title ramp,
