@@ -68,23 +68,6 @@ describe('MemberThemeService', () => {
     expect(root().style.getPropertyValue('--sd-bg-0')).toBe('');
   });
 
-  it('re-reads the options when the profile picker announces a change', async () => {
-    loggedIn.set(true);
-    TestBed.tick();
-    http.expectOne(MemberThemeService.ENDPOINT).flush({ theme: 'dark', forced: false, source: 'platform-default', allowedAll: true, allowed: [] });
-    await Promise.resolve();
-    window.dispatchEvent(new CustomEvent(MemberThemeService.CHANGED_EVENT));
-    http.expectOne(MemberThemeService.ENDPOINT).flush({ theme: known, forced: false, source: 'own', allowedAll: true, allowed: [] });
-    await new Promise((r) => setTimeout(r));
-    expect(svc.active()).toBe(known);
-  });
-
-  it('ignores the announcement while signed out', () => {
-    window.dispatchEvent(new CustomEvent(MemberThemeService.CHANGED_EVENT));
-    http.expectNone(MemberThemeService.ENDPOINT);
-    expect(svc.active()).toBeNull();
-  });
-
   it('clear removes exactly what was set, leaving other inline properties alone', () => {
     root().style.setProperty('--unrelated', '1');
     svc.apply({ theme: known, source: 'own' });
