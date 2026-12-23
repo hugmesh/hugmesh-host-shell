@@ -8,6 +8,7 @@ import { modGuard } from './mod.guard';
 import { userGuard } from './user.guard';
 import { wikiGuard } from './wiki.guard';
 import { tubeGuard } from './tube.guard';
+import { superadminGuard } from './superadmin.guard';
 import { owncastGuard } from './owncast.guard';
 import { gamesGuard } from './games.guard';
 import { gamesAdminGuard } from './games-admin.guard';
@@ -218,6 +219,30 @@ describe('federation route guards', () => {
     it('DENIES an anonymous visitor (redirect to /login)', () => {
       session.sessionValue = null;
       expect(run(wikiGuard)).toEqual(router.parseUrl('/login'));
+    });
+  });
+
+  describe('superadminGuard (service catalog console at /superadmin/service-catalog)', () => {
+    it('ALLOWS a superadmin', () => {
+      session.superadmin = true;
+      expect(run(superadminGuard)).toBeTrue();
+    });
+
+    it('DENIES an administrator (admin is not enough)', () => {
+      session.admin = true;
+      session.roles = ['admin'];
+      expect(run(superadminGuard)).toEqual(denied());
+    });
+
+    it('DENIES a plain user (redirect to the denied landing)', () => {
+      session.user = true;
+      session.roles = ['user'];
+      expect(run(superadminGuard)).toEqual(denied());
+    });
+
+    it('DENIES an anonymous visitor (redirect to /login)', () => {
+      session.sessionValue = null;
+      expect(run(superadminGuard)).toEqual(router.parseUrl('/login'));
     });
   });
 
