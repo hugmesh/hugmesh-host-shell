@@ -9,6 +9,7 @@ import { forumGuard } from './guards/forum.guard';
 import { modGuard } from './guards/mod.guard';
 import { userGuard } from './guards/user.guard';
 import { wikiGuard } from './guards/wiki.guard';
+import { superadminGuard } from './guards/superadmin.guard';
 import { tubeGuard } from './guards/tube.guard';
 import { owncastGuard } from './guards/owncast.guard';
 import { gamesGuard } from './guards/games.guard';
@@ -111,6 +112,13 @@ export const REMOTE_ROUTES: readonly RemoteRouteSpec[] = [
   // by the DYNAMIC federation manifest (visibility internal, requiresRole TUBE) — no
   // static-manifest edit is needed for an authed role-holder to resolve it.
   { path: 'tube', title: 'Tube', remoteName: 'tube', exposed: './Tube', routesConst: 'TUBE_ROUTES', canActivate: [tubeGuard] },
+  // SERVICE CATALOG console (hugmesh-superadmin-service-catalog-ui): exposes ./ServiceCatalog ->
+  // SERVICE_CATALOG_ROUTES, mounted at /superadmin/service-catalog behind superadminGuard
+  // (SUPERADMIN only). remoteName is the kebab-case `name` inside the remote's own
+  // remoteEntry.json (a camelCase key throws "Remote ... is not initialized"). The remoteEntry URL
+  // comes from the dynamic federation manifest (requiresRole SUPERADMIN); where no row exists the
+  // route loads nothing and the shell shows its usual "not available" (hugmesh-generator#1658).
+  { path: 'superadmin/service-catalog', title: 'Service catalog', remoteName: 'service-catalog', exposed: './ServiceCatalog', routesConst: 'SERVICE_CATALOG_ROUTES', canActivate: [superadminGuard] },
   // OWNCAST management remote (hugmesh-owncast-ui): exposes ./Owncast ->
   // OWNCAST_ROUTES, mirroring the wiki './Wiki' convention. Optional, DEFAULT-OFF,
   // GPU-gated. Mounted at /owncast behind owncastGuard (admin|superadmin|ROLE_OWNCAST).

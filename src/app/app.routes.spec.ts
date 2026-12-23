@@ -10,6 +10,7 @@ import { modGuard } from './guards/mod.guard';
 import { userGuard } from './guards/user.guard';
 import { wikiGuard } from './guards/wiki.guard';
 import { tubeGuard } from './guards/tube.guard';
+import { superadminGuard } from './guards/superadmin.guard';
 import { owncastGuard } from './guards/owncast.guard';
 import { gamesGuard } from './guards/games.guard';
 import { gamesAdminGuard } from './guards/games-admin.guard';
@@ -45,6 +46,7 @@ describe('app.routes federation wiring', () => {
       // The tube + owncast management remotes follow the wiki './<Pascal>' precedent:
       // ./Tube -> TUBE_ROUTES and ./Owncast -> OWNCAST_ROUTES (NOT './routes').
       jasmine.objectContaining({ path: 'tube', remoteName: 'tube', exposed: './Tube', routesConst: 'TUBE_ROUTES' }),
+      jasmine.objectContaining({ path: 'superadmin/service-catalog', remoteName: 'service-catalog', exposed: './ServiceCatalog', routesConst: 'SERVICE_CATALOG_ROUTES' }),
       jasmine.objectContaining({ path: 'owncast', remoteName: 'owncast', exposed: './Owncast', routesConst: 'OWNCAST_ROUTES' }),
       // The CHARACTER remotes. remoteName MUST stay kebab-case: native-federation
       // registers a remote under the `name` declared inside its OWN remoteEntry.json,
@@ -164,6 +166,17 @@ describe('app.routes federation wiring', () => {
     const spy = spyOn(federationLoader, 'load').and.resolveTo({ TUBE_ROUTES: sentinel });
     const resolved = await (routeFor('tube').loadChildren as () => Promise<unknown>)();
     expect(spy).toHaveBeenCalledWith('tube', './Tube');
+    expect(resolved).toBe(sentinel);
+  });
+
+  it('/superadmin/service-catalog mounts the catalog remote behind superadminGuard, with the remote\'s own name', async () => {
+    const r = routeFor('superadmin/service-catalog');
+    expect(r.canActivate).withContext('superadmin gate').toContain(superadminGuard);
+    expect(r.loadComponent).toBeUndefined();
+    const sentinel = ['SERVICE_CATALOG_ROUTES_SENTINEL'];
+    const spy = spyOn(federationLoader, 'load').and.resolveTo({ SERVICE_CATALOG_ROUTES: sentinel });
+    const resolved = await (r.loadChildren as () => Promise<unknown>)();
+    expect(spy).toHaveBeenCalledWith('service-catalog', './ServiceCatalog');
     expect(resolved).toBe(sentinel);
   });
 
