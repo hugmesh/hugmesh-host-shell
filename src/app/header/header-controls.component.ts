@@ -19,7 +19,6 @@ import { filter } from 'rxjs';
 
 import { SessionService } from '../session.service';
 import { ProfileModalService } from '../profile-modal/profile-modal.service';
-import { MemberThemeService } from '../background/member-theme.service';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 import { MenuBarModeService } from '../menu/menu-bar-mode.service';
 import { accessibleName } from '../accessible-name';
@@ -94,8 +93,6 @@ export class HeaderControlsComponent {
   private readonly modal = inject(ProfileModalService);
   private readonly router = inject(Router);
   private readonly bellNotifications = inject(BellNotificationsService);
-  /** Instantiated here so a member's theme is applied from sign-in on; it watches the session itself. */
-  readonly memberTheme = inject(MemberThemeService);
 
   /** The visitor's menubar mode: 'static' (always shown, default) vs 'auto'
    *  (content-earned + dismissable). The SWITCH deliberately lives out here in
