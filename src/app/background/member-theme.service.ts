@@ -1,4 +1,4 @@
-import { Injectable, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../session.service';
@@ -26,6 +26,8 @@ export interface ThemeOptions {
 @Injectable({ providedIn: 'root' })
 export class MemberThemeService {
   static readonly ENDPOINT = '/bff/user/appearance/options';
+  /** Dispatched on window by the profile's theme picker (a federated app) after it saves a pick. */
+  static readonly CHANGED_EVENT = 'hug:theme-changed';
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessionService);
   private applied: string[] = [];
@@ -40,6 +42,12 @@ export class MemberThemeService {
       if (this.session.loggedIn()) void this.refresh();
       else this.clear();
     });
+    // The picker lives in another app, so it cannot call this service; it announces the change instead.
+    if (typeof window !== 'undefined') {
+      const onChanged = (): void => { if (this.session.loggedIn()) void this.refresh(); };
+      window.addEventListener(MemberThemeService.CHANGED_EVENT, onChanged);
+      inject(DestroyRef).onDestroy(() => window.removeEventListener(MemberThemeService.CHANGED_EVENT, onChanged));
+    }
   }
 
   async refresh(): Promise<void> {
