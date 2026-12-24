@@ -6,8 +6,6 @@ import { of } from 'rxjs';
 import { HeaderComponent } from './header.component';
 import { HeaderControlsComponent } from './header-controls.component';
 import { SessionService } from '../session.service';
-import { CapabilitiesService } from '../capabilities/capabilities.service';
-import { CapabilitiesStub } from '../capabilities/capabilities.stub';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 
 /**
@@ -348,7 +346,6 @@ describe('Header chrome axis — the control cluster obeys a themed height', () 
         provideRouter([]),
         { provide: SessionService, useValue: new SessionStub() },
         { provide: BellNotificationsService, useValue: new BellStub() },
-        { provide: CapabilitiesService, useValue: new CapabilitiesStub() },
       ],
     }).compileComponents();
     const fx = TestBed.createComponent(HostComponent);

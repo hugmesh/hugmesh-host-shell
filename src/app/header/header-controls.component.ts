@@ -23,8 +23,6 @@ import { MemberThemeService } from '../background/member-theme.service';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 import { MenuBarModeService } from '../menu/menu-bar-mode.service';
 import { accessibleName } from '../accessible-name';
-import { CapabilitiesService } from '../capabilities/capabilities.service';
-import { canUseBuilding } from '../guards/building.guard';
 
 /** The slice of {@link BackgroundComponent} this chrome drives. Structural on
  *  purpose: the header must not import the background component (and drag its
@@ -43,7 +41,7 @@ export interface BackgroundAnimation {
 export interface ProfileMenuItem {
   label: string;
   testid: string;
-  action: 'profile' | 'admin' | 'apidocs' | 'mod' | 'wiki' | 'owncast' | 'tube' | 'building' | 'games' | 'games-admin'
+  action: 'profile' | 'admin' | 'apidocs' | 'mod' | 'wiki' | 'owncast' | 'tube' | 'games' | 'games-admin'
         | 'character-studio' | 'character-forge' | 'logout';
   route?: string;
   show: () => boolean;
@@ -96,8 +94,6 @@ export class HeaderControlsComponent {
   private readonly modal = inject(ProfileModalService);
   private readonly router = inject(Router);
   private readonly bellNotifications = inject(BellNotificationsService);
-  /** Loaded by the menu bar; this component only reads it. */
-  private readonly capabilities = inject(CapabilitiesService);
   /** Instantiated here so a member's theme is applied from sign-in on; it watches the session itself. */
   readonly memberTheme = inject(MemberThemeService);
 
@@ -151,11 +147,6 @@ export class HeaderControlsComponent {
     // protects the /tube mount, so the entry is never a dead link.
     { label: 'Tube',       testid: 'menu-tube',    action: 'tube',    route: '/tube',       show: () => this.canAccessTube(),
       help: 'Manage your YouTube subscription archive (granted users, admins, and superadmins).' },
-    // HOME AND BUILDING — the buildingGuard's roles, and only where the service is installed: it is
-    // off by default, so an admin of any other mesh would get a link that opens nothing.
-    { label: 'Home and building', testid: 'menu-building', action: 'building', route: '/building',
-      show: () => this.capabilities.installed('home') && canUseBuilding(this.session),
-      help: 'See your rooms, and manage who can use them.' },
     // GAMES member entry-point (the games catalog remote mounted at /games).
     // Mirrors the gamesGuard EXACTLY: a ROLE_GAMES holder, or an admin /
     // superadmin (management/oversight always reach the entry point — the
@@ -392,7 +383,6 @@ export class HeaderControlsComponent {
       case 'wiki':
       case 'owncast':
       case 'tube':
-      case 'building':
       case 'games':
       case 'games-admin':
         if (item.route) this.router.navigateByUrl(item.route);

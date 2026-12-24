@@ -5,8 +5,6 @@ import { of } from 'rxjs';
 
 import { HeaderComponent } from './header.component';
 import { SessionService } from '../session.service';
-import { CapabilitiesService } from '../capabilities/capabilities.service';
-import { CapabilitiesStub } from '../capabilities/capabilities.stub';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 
 class SessionStub {
@@ -45,7 +43,6 @@ describe('HeaderComponent', () => {
         provideRouter([]),
         { provide: SessionService, useValue: new SessionStub() },
         { provide: BellNotificationsService, useValue: new BellStub() },
-        { provide: CapabilitiesService, useValue: new CapabilitiesStub() },
       ],
     }).compileComponents();
 
