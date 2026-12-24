@@ -6,8 +6,6 @@ import { of } from 'rxjs';
 import { HeaderControlsComponent } from './header-controls.component';
 import { SessionService } from '../session.service';
 import { ProfileModalService } from '../profile-modal/profile-modal.service';
-import { CapabilitiesService } from '../capabilities/capabilities.service';
-import { CapabilitiesStub } from '../capabilities/capabilities.stub';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 
 /**
@@ -78,20 +76,17 @@ describe('HeaderControlsComponent — user menu (role-aware)', () => {
   let component: HeaderControlsComponent;
   let fixture: ComponentFixture<HeaderControlsComponent>;
   let stub: SessionStub;
-  let caps: CapabilitiesStub;
   let modal: ProfileModalService;
   let el: HTMLElement;
 
   beforeEach(async () => {
     stub = new SessionStub();
-    caps = new CapabilitiesStub();
     await TestBed.configureTestingModule({
       imports: [HeaderControlsComponent],
       providers: [
         provideRouter([]),
         { provide: SessionService, useValue: stub },
         { provide: BellNotificationsService, useValue: new BellStub() },
-        { provide: CapabilitiesService, useValue: caps },
       ],
     }).compileComponents();
 
@@ -340,35 +335,6 @@ describe('HeaderControlsComponent — user menu (role-aware)', () => {
       fixture.detectChanges();
       expect(navSpy).toHaveBeenCalledWith('/owncast');
       expect(component.profileOpen()).toBeFalse();
-    });
-  });
-
-  describe('Home and building entry (a home role or admin, and only where the service is installed)', () => {
-    function login(roles: string[], admin = false) {
-      stub.loggedIn.set(true);
-      stub.session.set({ label: 'user' });
-      stub.isAdmin.set(admin);
-      stub.roles.set(roles);
-      fixture.detectChanges();
-      openProfile();
-    }
-
-    it('SHOWN for a room user, and goes to /building', () => {
-      login(['user', 'home']);
-      const navSpy = spyOn(TestBed.inject(Router), 'navigateByUrl');
-      (el.querySelector('[data-testid="menu-building"]') as HTMLButtonElement).click();
-      expect(navSpy).toHaveBeenCalledWith('/building');
-    });
-
-    it('HIDDEN from a plain user', () => {
-      login(['user']);
-      expect(has('menu-building')).toBeFalse();
-    });
-
-    it('HIDDEN from an admin of a mesh without the service', () => {
-      caps.setAbsent('home');
-      login([], true);
-      expect(has('menu-building')).toBeFalse();
     });
   });
 

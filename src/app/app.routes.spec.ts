@@ -9,7 +9,6 @@ import { forumGuard } from './guards/forum.guard';
 import { modGuard } from './guards/mod.guard';
 import { userGuard } from './guards/user.guard';
 import { wikiGuard } from './guards/wiki.guard';
-import { buildingGuard } from './guards/building.guard';
 import { tubeGuard } from './guards/tube.guard';
 import { superadminGuard } from './guards/superadmin.guard';
 import { owncastGuard } from './guards/owncast.guard';
@@ -49,7 +48,6 @@ describe('app.routes federation wiring', () => {
       jasmine.objectContaining({ path: 'tube', remoteName: 'tube', exposed: './Tube', routesConst: 'TUBE_ROUTES' }),
       jasmine.objectContaining({ path: 'superadmin/service-catalog', remoteName: 'service-catalog', exposed: './ServiceCatalog', routesConst: 'SERVICE_CATALOG_ROUTES' }),
       jasmine.objectContaining({ path: 'owncast', remoteName: 'owncast', exposed: './Owncast', routesConst: 'OWNCAST_ROUTES' }),
-      jasmine.objectContaining({ path: 'building', remoteName: 'home', exposed: './Home', routesConst: 'HOME_ROUTES' }),
       // The CHARACTER remotes. remoteName MUST stay kebab-case: native-federation
       // registers a remote under the `name` declared inside its OWN remoteEntry.json,
       // not the manifest key, so a camelCase key throws "Remote 'characterStudio' is
@@ -154,13 +152,6 @@ describe('app.routes federation wiring', () => {
     const resolved = await (routeFor('wiki').loadChildren as () => Promise<unknown>)();
     expect(spy).toHaveBeenCalledWith('wiki', './Wiki');
     expect(resolved).toBe(sentinel);
-  });
-
-  // DENIED_PATH is /home: a remote mounted there would send refused people to itself.
-  it('/home stays this shell\'s own page; the home remote mounts at /building behind buildingGuard', () => {
-    expect(REMOTE_ROUTES.some((r) => r.path === 'home' || r.path.startsWith('home/'))).toBeFalse();
-    expect(routeFor('home').loadComponent).toBeDefined();
-    expect(routeFor('building').canActivate).toContain(buildingGuard);
   });
 
   it('/tube mounts the tube management remote (./Tube -> TUBE_ROUTES) behind tubeGuard', () => {

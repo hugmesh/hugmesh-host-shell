@@ -386,7 +386,6 @@ table.
 | `/wiki` | `wiki` (`hugmesh-wiki-ui`, exposes `./Wiki`) | `wikiGuard` | optional service; `admin`/`superadmin`, or `mod` + per-service `ROLE_WIKI` |
 | `/tube` | `tube` (`hugmesh-tube-ui`, exposes `./Tube`) | `tubeGuard` | optional, default-off, GPU-gated; `admin`/`superadmin`, or any holder of `ROLE_TUBE` |
 | `/owncast` | `owncast` (`hugmesh-owncast-ui`, exposes `./Owncast`) | `owncastGuard` | optional, default-off, GPU-gated; `admin`/`superadmin`, or any holder of `ROLE_OWNCAST` (mods with `ROLE_OWNCAST` reach the moderation view) |
-| `/building` | `home` (`hugmesh-home-ui`, exposes `./Home`) | `buildingGuard` | optional, default-off; `ROLE_HOME`, `ROLE_HOME_MANAGER` or `ROLE_HOME_KIOSK`, or `admin`/`superadmin`. Not at `/home`: that is this shell's own page, where refused people are sent |
 | `/games/admin` | `games` (`hugmesh-games/games-ui`, exposes `./admin-routes` → `GAMES_ADMIN_ROUTES`) | `gamesAdminGuard` | derived `ROLE_GAMES_ADMIN` (`ROLE_GAMES ∩ (ROLE_ADMIN ∪ ROLE_MOD)`, plus `superadmin`); listed **before** `/games` so the more specific path wins |
 | `/games` | `games` (`hugmesh-games/games-ui`, exposes `./routes` → `GAMES_ROUTES`) | `gamesGuard` | any holder of `ROLE_GAMES` (plus `admin`/`superadmin`); the member catalog + in-shell play screens |
 
@@ -479,7 +478,7 @@ the animation toggle, a **menubar-mode toggle**, the notification bell and the
 profile dropdown. The mode is `static` (the default) or `auto`, which shows the bar
 only while announcements or unread notifications exist; it is stored under
 `hug.shell.menubar`. The dropdown shows **Profile**, then **Admin**, **API docs**,
-**Moderation**, **Wiki**, **Owncast**, **Tube**, **Home and building** (where installed), **Games Admin**, **Character Studio**
+**Moderation**, **Wiki**, **Owncast**, **Tube**, **Games Admin**, **Character Studio**
 and **Character Forge** where the session passes each gate, then **Sign out**.
 
 The **profile modal** (`src/app/profile-modal/`) lazy-loads the user remote's
@@ -510,7 +509,7 @@ Remotes do almost everything. The host owns only the cross-cutting surface:
   `installed(slug)` feeds the menu and the home-services cards, so absent or
   disabled **optional** services are **greyed out with explanatory helptext**, never
   silently hidden. The menu checks matrix, mastodon and forum. The cards check
-  matrix, mastodon, forum, games, tube, owncast and home.
+  matrix, mastodon, forum, games, tube and owncast.
 - **Home-services launcher** ✅ (`src/app/home-services/`) — a data-driven card grid,
   gated by role and install-state, mounted on the home page (`<div home-services>`).
   The `CARD_CATALOG` covers the optional services matrix, mastodon, forum, games,
