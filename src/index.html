@@ -22,8 +22,12 @@
     <meta name="generator" content="Angular 22" />
     <!-- Host shell chrome color = the near-black host backdrop ($black #0a0a0a). -->
     <meta name="theme-color" content="#0a0a0a" />
-    <!-- Social / Open Graph card (favicon.ico is the fleet's only real brand
-         mark — a text wordmark otherwise; see docs/BRANDING.md). -->
+    <!-- Social / Open Graph card. The image is this domain's own favicon
+         (generator #1587): the gateway answers /favicon.ico with the icon the
+         request's host has stored in the admin API, or the platform default.
+         nginx.conf rewrites the hugmesh.net host in og:image to the host the
+         page was asked for, so a crawler fetches that domain's icon; anywhere
+         nginx does not rewrite it (ng serve), the literal below still works. -->
     <meta property="og:title" content="HugMesh" />
     <meta
       property="og:description"
@@ -33,8 +37,14 @@
     <meta property="og:url" content="https://hugmesh.net" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="apple-touch-icon" href="favicon.ico" />
+    <!-- Per-domain icons (generator #1587). ROOT-ABSOLUTE on purpose, unlike
+         the theme stylesheet below: the gateway resolves exactly these two
+         paths by Host, so a path prefix must not move them. No type attribute:
+         a domain's icon may be PNG, ICO, GIF or WebP, and the response says
+         which. The touch icon is the domain's icon when that is a PNG, else the
+         platform's default PNG. -->
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>HugMesh</title>
     <!-- Runtime shell THEME, written at container start by
          docker-entrypoint.d/50-hug-theme.sh from SNAP_THEME_CSS (same mechanism

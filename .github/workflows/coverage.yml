@@ -129,6 +129,12 @@ jobs:
       # leaves frame-src at 'self'.
       - name: Games origin hook gate
         run: node --test scripts/check-games-origin-hook.test.mjs
+      # Per-domain icons (hugmesh-generator #1587): index.html links the
+      # Host-resolved /favicon.ico and /apple-touch-icon.png, and nginx.conf
+      # writes the page's public host into og:image only when X-Forwarded-Host
+      # is a plain dotted name (hugmesh.net otherwise).
+      - name: Favicon paths gate
+        run: node --test scripts/check-favicon-paths.test.mjs
       # Release version gate. scripts/release-version.sh is the guard
       # release.yml runs before it publishes an image; its test also runs it
       # against this repo's own package.json and package-lock.json, so a PR
