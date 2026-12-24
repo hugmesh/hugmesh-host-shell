@@ -117,10 +117,20 @@ describe('HomeServicesService — card projection', () => {
       expect(card('building').state).toBe('role');
     });
 
-    it('still enables non-social installed services (forum/tube/owncast need no registration)', () => {
+    it('the forum needs no registration', () => {
       expect(card('forum').state).toBe('enabled');
-      expect(card('tube').state).toBe('enabled');
-      expect(card('owncast').state).toBe('enabled');
+    });
+
+    it('opens Tube and Live Stream for their own role and for admins, like their route guards', () => {
+      for (const id of ['tube', 'owncast']) {
+        for (const role of [id, 'admin', 'superadmin']) {
+          session$.set(session({ roles: ['user', role], registrationComplete: false }));
+          expect(card(id).state).withContext(`${id} as ${role}`).toBe('enabled');
+        }
+        session$.set(session({ roles: ['user', 'mod', id === 'tube' ? 'owncast' : 'tube'] }));
+        expect(card(id).state).withContext(`${id} without its role`).toBe('role');
+        expect(card(id).disabledReason).not.toBe('');
+      }
     });
 
     it('a games member still needs no registration for the games entry-point', () => {
