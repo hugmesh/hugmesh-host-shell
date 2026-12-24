@@ -40,6 +40,12 @@ ratios documented).
 
 - **Favicon:** `src/favicon.ico` — the fleet's only real icon asset (custom
   multi-resolution). Every standalone-served production surface should ship it.
+  Behind the fe-gateway each domain can have its own (hugmesh-generator #1587):
+  `index.html` links the root paths `/favicon.ico` and `/apple-touch-icon.png`,
+  which the gateway answers with the icon that domain stored in the admin API,
+  or the platform default. `og:image` names `/favicon.ico` on the page's own
+  public host (nginx.conf). The shipped file still answers when a request
+  reaches the shell itself, for both paths.
 - **Logo:** there is **no** logo image. The brand mark is the text-only `h1`
   wordmark "HugMesh" with a neon glow (`src/app/header/header.component.*`).
 - **Production tab title:** "HugMesh" (`src/index.html`). In production this host
