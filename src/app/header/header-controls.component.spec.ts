@@ -117,8 +117,8 @@ describe('HeaderControlsComponent — user menu', () => {
       );
       // Profile, Admin, API docs, Moderation, Wiki, Owncast, Tube, Home and building, Games (admin
       // reaches them all — the games ENTRY POINT admits admins, the games-admin
-      // console does not without ROLE_GAMES), Character Studio/Forge, Sign out.
-      expect(items.length).withContext('admin+mod sees all 12 items').toBe(12);
+      // console does not without ROLE_GAMES), Character Studio/Forge, Sign-in methods, Sign out.
+      expect(items.length).withContext('admin+mod sees all 13 items').toBe(13);
       for (const item of items) {
         const id = item.getAttribute('aria-describedby');
         expect(id).withContext(`${item.textContent} needs describedby`).toBeTruthy();
