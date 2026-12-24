@@ -5,6 +5,8 @@ import { BehaviorSubject } from 'rxjs';
 
 import { HeaderControlsComponent } from './header-controls.component';
 import { SessionService } from '../session.service';
+import { CapabilitiesService } from '../capabilities/capabilities.service';
+import { CapabilitiesStub } from '../capabilities/capabilities.stub';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 import { MENU_BAR_MODE_KEY } from '../menu/menu-bar-mode.service';
 
@@ -69,6 +71,7 @@ describe('HeaderControlsComponent — chrome help bubbles are revealed, not resi
         provideRouter([]),
         { provide: SessionService, useValue: new SessionStub() },
         { provide: BellNotificationsService, useValue: new BellStub() },
+        { provide: CapabilitiesService, useValue: new CapabilitiesStub() },
       ],
     }).compileComponents();
 

@@ -54,7 +54,7 @@ describe('tokens the remotes read are defined by the shell', () => {
     });
   }
 
-  for (const family of ['forum', 'wiki', 'tube', 'owncast']) {
+  for (const family of ['forum', 'wiki', 'tube', 'owncast', 'home']) {
     for (const slot of ['bg', 'surface', 'border', 'text', 'text-muted', 'accent', 'accent-soft', 'success', 'error']) {
       it(`--${family}-${slot} is defined`, () => {
         expect(resolved(`--${family}-${slot}`)).not.toBe(UNDEFINED);
@@ -62,7 +62,7 @@ describe('tokens the remotes read are defined by the shell', () => {
     }
   }
 
-  for (const family of ['wiki', 'tube', 'owncast']) {
+  for (const family of ['wiki', 'tube', 'owncast', 'home']) {
     it(`--${family}-warning is defined`, () => {
       expect(resolved(`--${family}-warning`)).not.toBe(UNDEFINED);
     });
