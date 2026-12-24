@@ -10,6 +10,7 @@ import { modGuard } from './guards/mod.guard';
 import { userGuard } from './guards/user.guard';
 import { wikiGuard } from './guards/wiki.guard';
 import { superadminGuard } from './guards/superadmin.guard';
+import { buildingGuard } from './guards/building.guard';
 import { tubeGuard } from './guards/tube.guard';
 import { owncastGuard } from './guards/owncast.guard';
 import { gamesGuard } from './guards/games.guard';
@@ -128,6 +129,10 @@ export const REMOTE_ROUTES: readonly RemoteRouteSpec[] = [
   // remoteEntry is supplied at runtime by the DYNAMIC federation manifest (visibility
   // internal, requiresRole OWNCAST) — kept OFF the static floor like wiki.
   { path: 'owncast', title: 'Live', remoteName: 'owncast', exposed: './Owncast', routesConst: 'OWNCAST_ROUTES', canActivate: [owncastGuard] },
+  // HOME AND BUILDING remote (hugmesh-home-ui, exposes ./Home -> HOME_ROUTES). Optional and off by
+  // default. The remote is named 'home' but mounts at /building, because /home below is this
+  // shell's own public page and the place every refused person is sent (DENIED_PATH).
+  { path: 'building', title: 'Home and building', remoteName: 'home', exposed: './Home', routesConst: 'HOME_ROUTES', canActivate: [buildingGuard] },
   // CHARACTER remotes (hugmesh-character-studio-ui, hugmesh-character-forge-bff-api/
   // frontend). Both expose './routes' (the role-home convention, NOT wiki's './Wiki').
   //

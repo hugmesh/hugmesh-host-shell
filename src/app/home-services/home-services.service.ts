@@ -1,6 +1,7 @@
 import { Injectable, Signal, computed, inject } from '@angular/core';
 
 import { SessionService } from '../session.service';
+import { canUseBuilding } from '../guards/building.guard';
 import { CapabilitiesService } from '../capabilities/capabilities.service';
 import { CardState, ServiceCard } from './service-card.model';
 import { canUseForum, holdsMastodonRole, holdsMatrixRole } from '../guards/social-access';
@@ -31,7 +32,7 @@ interface CardSpec {
   readonly roleLabel?: string;
 }
 
-type CardRole = 'admin' | 'mod' | 'games' | 'games-admin' | 'matrix' | 'mastodon' | 'forum';
+type CardRole = 'admin' | 'mod' | 'games' | 'games-admin' | 'matrix' | 'mastodon' | 'forum' | 'building';
 
 /** The host launcher catalog. OPTIONAL services (matrix/mastodon/forum/games/
  *  tube/owncast) are install-state-gated via their capability slug; admin/mod are
@@ -86,6 +87,11 @@ const CARD_CATALOG: readonly CardSpec[] = [
   {
     id: 'owncast', label: 'Live Stream', description: 'Owncast broadcast console',
     route: '/owncast', slug: 'owncast',
+  },
+  // The service's slug is 'home'; its app is at /building (see app.routes.ts).
+  {
+    id: 'building', label: 'Home and building', description: 'Your rooms and who can use them',
+    route: '/building', slug: 'home', requiresRole: 'building', roleLabel: 'someone with a room',
   },
   {
     id: 'admin', label: 'Admin', description: 'Administration console',
@@ -173,6 +179,7 @@ export class HomeServicesService {
       // The social ROLE terms, from the one shared definition. Matrix/Mastodon
       // add the registration half through requiresRegistration (step 3), so
       // role + registration here == canUseMatrix / canUseMastodon == the guard.
+      case 'building': return canUseBuilding(this.session);
       case 'matrix': return holdsMatrixRole(this.session);
       case 'mastodon': return holdsMastodonRole(this.session);
       case 'forum': return canUseForum(this.session);

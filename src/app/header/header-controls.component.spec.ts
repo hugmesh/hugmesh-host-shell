@@ -5,6 +5,8 @@ import { of } from 'rxjs';
 
 import { HeaderControlsComponent } from './header-controls.component';
 import { SessionService } from '../session.service';
+import { CapabilitiesService } from '../capabilities/capabilities.service';
+import { CapabilitiesStub } from '../capabilities/capabilities.stub';
 import { BellNotificationsService } from '../bell/bell-notifications.service';
 
 /**
@@ -65,6 +67,7 @@ describe('HeaderControlsComponent — user menu', () => {
         provideRouter([]),
         { provide: SessionService, useValue: stub },
         { provide: BellNotificationsService, useValue: new BellNotificationsServiceStub() },
+        { provide: CapabilitiesService, useValue: new CapabilitiesStub() },
       ],
     }).compileComponents();
 
@@ -112,10 +115,10 @@ describe('HeaderControlsComponent — user menu', () => {
       const items = Array.from(
         el.querySelectorAll<HTMLElement>('.profile-menu__item'),
       );
-      // Profile, Admin, API docs, Moderation, Wiki, Owncast, Tube, Games (admin
+      // Profile, Admin, API docs, Moderation, Wiki, Owncast, Tube, Home and building, Games (admin
       // reaches them all — the games ENTRY POINT admits admins, the games-admin
       // console does not without ROLE_GAMES), Character Studio/Forge, Sign out.
-      expect(items.length).withContext('admin+mod sees all 11 items').toBe(11);
+      expect(items.length).withContext('admin+mod sees all 12 items').toBe(12);
       for (const item of items) {
         const id = item.getAttribute('aria-describedby');
         expect(id).withContext(`${item.textContent} needs describedby`).toBeTruthy();
@@ -434,6 +437,7 @@ describe('HeaderControlsComponent — bell icon', () => {
         provideRouter([]),
         { provide: SessionService, useValue: sessionStub },
         { provide: BellNotificationsService, useValue: bellStub },
+        { provide: CapabilitiesService, useValue: new CapabilitiesStub() },
       ],
     }).compileComponents();
 

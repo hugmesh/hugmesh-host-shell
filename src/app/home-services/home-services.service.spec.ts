@@ -36,9 +36,9 @@ describe('HomeServicesService — card projection', () => {
 
   const card = (id: string): ServiceCard => service.cards().find((c) => c.id === id)!;
 
-  it('always renders the full catalog (matrix/mastodon/forum/games/games-admin/tube/owncast/admin/mod)', () => {
+  it('always renders the full catalog (matrix/mastodon/forum/games/games-admin/tube/owncast/building/admin/mod)', () => {
     expect(service.cards().map((c) => c.id)).toEqual([
-      'matrix', 'mastodon', 'forum', 'games', 'games-admin', 'tube', 'owncast', 'admin', 'mod',
+      'matrix', 'mastodon', 'forum', 'games', 'games-admin', 'tube', 'owncast', 'building', 'admin', 'mod',
     ]);
   });
 
@@ -106,6 +106,15 @@ describe('HomeServicesService — card projection', () => {
       session$.set(session({ roles: ['user'], registrationComplete: false }));
       expect(card('matrix').state).toBe('role');
       expect(card('mastodon').state).toBe('role');
+    });
+
+    it('opens the building card for each home role with a screen, and for nobody else', () => {
+      for (const role of ['home', 'home_manager', 'home_kiosk']) {
+        session$.set(session({ roles: ['user', role] }));
+        expect(card('building').state).withContext(role).toBe('enabled');
+      }
+      session$.set(session({ roles: ['user', 'home_camera'] }));
+      expect(card('building').state).toBe('role');
     });
 
     it('still enables non-social installed services (forum/tube/owncast need no registration)', () => {
