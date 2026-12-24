@@ -44,7 +44,7 @@ export interface ProfileMenuItem {
   label: string;
   testid: string;
   action: 'profile' | 'admin' | 'apidocs' | 'mod' | 'wiki' | 'owncast' | 'tube' | 'building' | 'games' | 'games-admin'
-        | 'character-studio' | 'character-forge' | 'sign-in-methods' | 'logout';
+        | 'character-studio' | 'character-forge' | 'logout';
   route?: string;
   show: () => boolean;
   /** Concise help describing WHAT activating the item does + WHERE it goes. Shown
@@ -181,10 +181,6 @@ export class HeaderControlsComponent {
       help: 'Build a layered anthro/furry character (the profile character generator).' },
     { label: 'Character Forge',  testid: 'menu-character-forge',  action: 'character-forge',  route: '/character-forge',  show: () => this.session.fullyRegistered(),
       help: 'Forge a 3D character from your saved parts.' },
-    // SIGN-IN METHODS — every registered member's own page to turn Google and Discord sign-in on or off.
-    { label: 'Sign-in methods', testid: 'menu-sign-in-methods', action: 'sign-in-methods', route: '/user/sign-in-methods',
-      show: () => this.session.fullyRegistered(),
-      help: 'Turn Google and Discord sign-in on or off for your account. Your password always stays.' },
     { label: 'Sign out',   testid: 'menu-logout',  action: 'logout',  show: () => true,
       help: 'Sign out and return to the login page.' },
   ];
@@ -399,7 +395,6 @@ export class HeaderControlsComponent {
       case 'building':
       case 'games':
       case 'games-admin':
-      case 'sign-in-methods':
         if (item.route) this.router.navigateByUrl(item.route);
         break;
       // CHARACTER remotes. remoteName is the kebab-case 'character-studio' /

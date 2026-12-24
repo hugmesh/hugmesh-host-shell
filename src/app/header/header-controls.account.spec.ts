@@ -484,34 +484,6 @@ describe('HeaderControlsComponent — user menu (role-aware)', () => {
     });
   });
 
-  describe('Sign-in methods entry (every fully registered member)', () => {
-    function signIn(registered: boolean) {
-      stub.loggedIn.set(true);
-      stub.session.set({ label: 'user' });
-      stub.fullyRegistered.set(registered);
-      fixture.detectChanges();
-    }
-
-    it('is SHOWN to a fully registered member and goes to /user/sign-in-methods', () => {
-      signIn(true);
-      const navSpy = spyOn(TestBed.inject(Router), 'navigateByUrl');
-      openProfile();
-      const item = el.querySelector('[data-testid="menu-sign-in-methods"]') as HTMLButtonElement;
-      expect(item).withContext('entry visible').toBeTruthy();
-      expect(item.textContent?.trim()).toBe('Sign-in methods');
-      item.click();
-      fixture.detectChanges();
-      expect(navSpy).toHaveBeenCalledWith('/user/sign-in-methods');
-      expect(component.profileOpen()).toBeFalse();
-    });
-
-    it('is HIDDEN until registration is complete', () => {
-      signIn(false);
-      openProfile();
-      expect(has('menu-sign-in-methods')).toBeFalse();
-    });
-  });
-
   describe('Games Admin management entry (role-gated: DERIVED ROLE_GAMES_ADMIN | superadmin)', () => {
     function login(over: Partial<{ admin: boolean; superadmin: boolean; mod: boolean; gamesAdmin: boolean; roles: string[] }> = {}) {
       stub.loggedIn.set(true);
