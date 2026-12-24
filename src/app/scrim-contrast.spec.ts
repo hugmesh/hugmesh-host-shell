@@ -407,7 +407,7 @@ const MEMBER: SnapSession = {
   id: 'google:alice@example.com',
   label: 'alice',
   provider: 'google',
-  roles: ['user'],
+  roles: ['user', 'tube'],
   registrationComplete: true,
 };
 
@@ -427,7 +427,7 @@ describe('scrim legibility — the shell-owned routed views as rendered', () => 
         { provide: CapabilitiesService, useValue: new CapabilitiesStub() },
       ],
     }).compileComponents();
-    // A signed-in member: enabled service cards AND role-gated (disabled) ones,
+    // A signed-in member with one service role: enabled service cards AND role-gated (disabled) ones,
     // so the launcher's label, description and .field-help reason all render.
     TestBed.inject(SessionService).set(MEMBER);
     harness = await RouterTestingHarness.create();

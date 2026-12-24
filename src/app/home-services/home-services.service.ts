@@ -14,11 +14,8 @@ import { canUseForum, holdsMastodonRole, holdsMatrixRole } from '../guards/socia
  * gate. `requiresRole` (when set) gates a card on a session role — the CORE
  * role-homes, games, and the three social services, whose role terms come from
  * guards/social-access.ts so the card can never disagree with the route guard
- * (Matrix/Mastodon = role + registration, Forum = role or admin). NOTE: tube
- * and owncast have no `requiresRole` here — they are slug-gated only, so they
- * render 'enabled' for any signed-in, registered user regardless of the
- * per-service ROLE_TUBE/ROLE_OWNCAST grant that their destination route guards
- * (tubeGuard/owncastGuard) actually require.
+ * (Matrix/Mastodon = role + registration, Forum = role or admin). Tube and
+ * Owncast follow their route guards too: the service role, or admin/superadmin.
  */
 interface CardSpec {
   readonly id: string;
@@ -32,7 +29,7 @@ interface CardSpec {
   readonly roleLabel?: string;
 }
 
-type CardRole = 'admin' | 'mod' | 'games' | 'games-admin' | 'matrix' | 'mastodon' | 'forum' | 'building';
+type CardRole = 'tube' | 'owncast' | 'admin' | 'mod' | 'games' | 'games-admin' | 'matrix' | 'mastodon' | 'forum' | 'building';
 
 /** The host launcher catalog. OPTIONAL services (matrix/mastodon/forum/games/
  *  tube/owncast) are install-state-gated via their capability slug; admin/mod are
@@ -82,11 +79,11 @@ const CARD_CATALOG: readonly CardSpec[] = [
   },
   {
     id: 'tube', label: 'My Tube', description: 'YouTube subscription archive',
-    route: '/tube', slug: 'tube',
+    route: '/tube', slug: 'tube', requiresRole: 'tube', roleLabel: 'a My Tube member',
   },
   {
     id: 'owncast', label: 'Live Stream', description: 'Owncast broadcast console',
-    route: '/owncast', slug: 'owncast',
+    route: '/owncast', slug: 'owncast', requiresRole: 'owncast', roleLabel: 'a live streamer',
   },
   // The service's slug is 'home'; its app is at /building (see app.routes.ts).
   {
@@ -183,6 +180,9 @@ export class HomeServicesService {
       case 'matrix': return holdsMatrixRole(this.session);
       case 'mastodon': return holdsMastodonRole(this.session);
       case 'forum': return canUseForum(this.session);
+      // tubeGuard / owncastGuard: the role, or admin tier (quotas, grants).
+      case 'tube':
+      case 'owncast': return this.session.hasRole(role) || this.session.isAdminTier();
     }
   }
 }
