@@ -28,6 +28,13 @@ export class MemberThemeService {
   static readonly ENDPOINT = '/bff/user/appearance/options';
   /** Dispatched on window by the profile's theme picker (a federated app) after it saves a pick. */
   static readonly CHANGED_EVENT = 'hug:theme-changed';
+  /**
+   * The theme last applied on this device, for the sign-in page (hugmesh-login-ui). That page is shown signed
+   * out, so it cannot ask the options route, and it should not carry a second copy of the derivation and its
+   * data just to redraw one theme. So this keeps what was applied: `{ v: 1, theme, tokens }`, the id and
+   * the derived `--sd-*` map. Nothing about the member is in it.
+   */
+  static readonly REMEMBER_KEY = 'hug.memberTheme';
   private readonly http = inject(HttpClient);
   private readonly session = inject(SessionService);
   private applied: string[] = [];
@@ -63,13 +70,30 @@ export class MemberThemeService {
   apply(options: Pick<ThemeOptions, 'theme' | 'source'>): void {
     if (options.source === 'platform-default' || !isKnownTheme(options.theme)) {
       this.clear();
+      this.remember(null, null);
       return;
     }
     try {
-      this.set(composeTokens(options.theme, this.mode()));
+      const tokens = composeTokens(options.theme, this.mode());
+      this.set(tokens);
       this.active.set(options.theme);
+      this.remember(options.theme, tokens);
     } catch {
       this.clear();
+    }
+  }
+
+  /**
+   * Keeps the applied theme for the sign-in page. Signing out keeps it too, so the sign-in page still looks
+   * like the member's site; only an answer that says "no theme" (or one nobody can draw) forgets it.
+   * A failed request says nothing about the member, so it changes nothing here.
+   */
+  private remember(id: string | null, tokens: Record<string, string> | null): void {
+    try {
+      if (id && tokens) localStorage.setItem(MemberThemeService.REMEMBER_KEY, JSON.stringify({ v: 1, theme: id, tokens }));
+      else localStorage.removeItem(MemberThemeService.REMEMBER_KEY);
+    } catch {
+      /* storage refused (private mode, quota): the sign-in page just shows the domain theme */
     }
   }
 

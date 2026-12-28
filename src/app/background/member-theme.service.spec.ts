@@ -22,7 +22,7 @@ describe('MemberThemeService', () => {
     svc = TestBed.inject(MemberThemeService);
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => { svc.clear(); http.verify(); });
+  afterEach(() => { svc.clear(); http.verify(); localStorage.removeItem(MemberThemeService.REMEMBER_KEY); });
 
   it('applies a forced theme as --sd-* properties on <html>', async () => {
     const done = svc.refresh();
@@ -102,5 +102,50 @@ describe('MemberThemeService', () => {
     expect(svc.active()).toBe(other);
     expect(root().style.getPropertyValue('--sd-primary')).not.toBe('');
     expect(first).not.toBe('');
+  });
+
+  describe('remembering the theme for the sign-in page', () => {
+    const remembered = (): string | null => {
+      const raw = localStorage.getItem(MemberThemeService.REMEMBER_KEY);
+      return raw === null ? null : (JSON.parse(raw) as { theme: string }).theme;
+    };
+
+    it('keeps the id and exactly the tokens it applied', () => {
+      svc.apply({ theme: known, source: 'own' });
+      const kept = JSON.parse(localStorage.getItem(MemberThemeService.REMEMBER_KEY)!) as
+        { v: number; theme: string; tokens: Record<string, string> };
+      expect(kept.v).toBe(1);
+      expect(kept.theme).toBe(known);
+      expect(Object.keys(kept.tokens).length).toBeGreaterThan(10);
+      for (const [name, value] of Object.entries(kept.tokens)) {
+        expect(root().style.getPropertyValue(name)).withContext(name).toBe(value);
+      }
+    });
+
+    it('keeps it after sign-out, so the sign-in page still shows it', () => {
+      svc.apply({ theme: known, source: 'domain-forced' });
+      svc.clear();
+      expect(remembered()).toBe(known);
+    });
+
+    it('forgets it when the member has no theme', () => {
+      svc.apply({ theme: known, source: 'own' });
+      svc.apply({ theme: 'dark', source: 'platform-default' });
+      expect(remembered()).toBeNull();
+    });
+
+    it('forgets it for an id nobody can draw', () => {
+      svc.apply({ theme: known, source: 'own' });
+      svc.apply({ theme: 'no-such-theme', source: 'own' });
+      expect(remembered()).toBeNull();
+    });
+
+    it('a failed request leaves the remembered id alone', async () => {
+      svc.apply({ theme: known, source: 'own' });
+      const done = svc.refresh();
+      http.expectOne(MemberThemeService.ENDPOINT).flush('nope', { status: 503, statusText: 'x' });
+      await done;
+      expect(remembered()).toBe(known);
+    });
   });
 });
