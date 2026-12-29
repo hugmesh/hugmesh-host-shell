@@ -4,6 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { HeaderControlsComponent } from './header-controls.component';
+import { ShellOptionsService, shellOptionsFetcher } from '../shell-options/shell-options.service';
 import { SessionService } from '../session.service';
 import { ProfileModalService } from '../profile-modal/profile-modal.service';
 import { CapabilitiesService } from '../capabilities/capabilities.service';
@@ -369,6 +370,20 @@ describe('HeaderControlsComponent — user menu (role-aware)', () => {
       caps.setAbsent('home');
       login([], true);
       expect(has('menu-building')).toBeFalse();
+    });
+
+    it('HIDDEN on a domain whose admin chose "hidden" in Menu & greeter', async () => {
+      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ homeApp: 'hidden' });
+      await TestBed.inject(ShellOptionsService).load();
+      login(['user', 'home'], true);
+      expect(has('menu-building')).toBeFalse();
+    });
+
+    it('still SHOWN when the domain put it in the main menu too', async () => {
+      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ homeApp: 'menu' });
+      await TestBed.inject(ShellOptionsService).load();
+      login(['user', 'home']);
+      expect(has('menu-building')).toBeTrue();
     });
   });
 

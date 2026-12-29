@@ -25,6 +25,7 @@ import { MenuBarModeService } from '../menu/menu-bar-mode.service';
 import { accessibleName } from '../accessible-name';
 import { CapabilitiesService } from '../capabilities/capabilities.service';
 import { canUseBuilding } from '../guards/building.guard';
+import { ShellOptionsService } from '../shell-options/shell-options.service';
 
 /** The slice of {@link BackgroundComponent} this chrome drives. Structural on
  *  purpose: the header must not import the background component (and drag its
@@ -98,6 +99,8 @@ export class HeaderControlsComponent {
   private readonly bellNotifications = inject(BellNotificationsService);
   /** Loaded by the menu bar; this component only reads it. */
   private readonly capabilities = inject(CapabilitiesService);
+  /** The domain's shell options: whether this domain offers the Home and building app. */
+  private readonly shellOptions = inject(ShellOptionsService);
   /** Instantiated here so a member's theme is applied from sign-in on; it watches the session itself. */
   readonly memberTheme = inject(MemberThemeService);
 
@@ -152,9 +155,12 @@ export class HeaderControlsComponent {
     { label: 'Tube',       testid: 'menu-tube',    action: 'tube',    route: '/tube',       show: () => this.canAccessTube(),
       help: 'Manage your YouTube subscription archive (granted users, admins, and superadmins).' },
     // HOME AND BUILDING — the buildingGuard's roles, and only where the service is installed: it is
-    // off by default, so an admin of any other mesh would get a link that opens nothing.
+    // off by default, so an admin of any other mesh would get a link that opens nothing. The app
+    // belongs to one domain, so a domain whose admin chose "hidden" in Menu & greeter
+    // (shell-options.json homeApp, hugmesh-generator#1643) does not offer it here either.
     { label: 'Home and building', testid: 'menu-building', action: 'building', route: '/building',
-      show: () => this.capabilities.installed('home') && canUseBuilding(this.session),
+      show: () => this.shellOptions.homeApp() !== 'hidden'
+        && this.capabilities.installed('home') && canUseBuilding(this.session),
       help: 'See your rooms, and manage who can use them.' },
     // GAMES member entry-point (the games catalog remote mounted at /games).
     // Mirrors the gamesGuard EXACTLY: a ROLE_GAMES holder, or an admin /

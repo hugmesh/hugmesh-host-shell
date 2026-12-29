@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { MenuComponent } from './menu.component';
+import { ShellOptionsService, shellOptionsFetcher } from '../shell-options/shell-options.service';
 import { SessionService } from '../session.service';
 import { CapabilitiesService } from '../capabilities/capabilities.service';
 import { CapabilitiesStub } from '../capabilities/capabilities.stub';
@@ -369,6 +370,64 @@ describe('MenuComponent — universal nav menubar', () => {
     const byLabel = (l: string) => navButtons().find((b) => b.textContent?.trim() === l);
     expect(byLabel('Mastodon')?.getAttribute('data-route')).toBe('/social/mastodon');
     expect(byLabel('Matrix')?.getAttribute('data-route')).toBe('/social/matrix');
+  });
+
+  describe('HOME AND BUILDING entry (Menu & greeter homeApp, hugmesh-generator#1643)', () => {
+    const byTestid = (id: string) => el.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
+    const help = (id: string) => el.querySelector(`[data-testid="${id}-help"]`) as HTMLElement | null;
+
+    async function homeApp(value: unknown): Promise<void> {
+      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ homeApp: value });
+      await TestBed.inject(ShellOptionsService).load();
+      fixture.detectChanges();
+    }
+
+    it('is not in the bar by default (the profile menu keeps it)', () => {
+      stub.roles.set(['home']);
+      fixture.detectChanges();
+      expect(byTestid('nav-building')).toBeNull();
+    });
+
+    for (const value of ['profile', 'hidden', 'Menu', 1]) {
+      it(`is not in the bar for homeApp ${JSON.stringify(value)}`, async () => {
+        stub.roles.set(['home']);
+        await homeApp(value);
+        expect(byTestid('nav-building')).toBeNull();
+      });
+    }
+
+    it('"menu": an enabled link to /building for a room user, after Games and before the consoles', async () => {
+      stub.roles.set(['home']);
+      stub.isAdmin.set(true);
+      await homeApp('menu');
+      const entry = byTestid('nav-building')!;
+      expect(entry.tagName).toBe('A');
+      expect(entry.getAttribute('href')).toBe('/building');
+      const ids = navButtons().map((b) => b.getAttribute('data-testid'));
+      expect(ids.indexOf('nav-building')).toBe(ids.indexOf('nav-games') + 1);
+      expect(ids.indexOf('nav-building')).toBeLessThan(ids.indexOf('nav-admin'));
+    });
+
+    it('"menu": greyed with the role reason for a member without a room', async () => {
+      stub.roles.set(['user']);
+      await homeApp('menu');
+      expect(byTestid('nav-building')!.tagName).toBe('BUTTON');
+      expect(help('nav-building')?.textContent?.trim()).toBe('Sign in as someone with a room to open this.');
+    });
+
+    it('"menu": greyed with the deployment reason where the service is not installed', async () => {
+      caps.setAbsent('home');
+      stub.roles.set(['home']);
+      await homeApp('menu');
+      expect(byTestid('nav-building')!.tagName).toBe('BUTTON');
+      expect(help('nav-building')?.textContent?.trim()).toBe('Home and building is not available on this deployment.');
+    });
+
+    it('"menu": not listed for a signed-out visitor', async () => {
+      stub.loggedIn.set(false);
+      await homeApp('menu');
+      expect(byTestid('nav-building')).toBeNull();
+    });
   });
 
   describe('roving tabindex (WAI-ARIA menubar)', () => {

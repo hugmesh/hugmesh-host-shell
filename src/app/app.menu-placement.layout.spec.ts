@@ -74,7 +74,7 @@ describe('menu placement layout', () => {
         },
         {
           provide: ShellOptionsService,
-          useValue: { menuPlacement: placement, publicGreeter: signal(true) },
+          useValue: { menuPlacement: placement, publicGreeter: signal(true), homeApp: signal('profile') },
         },
       ],
     })

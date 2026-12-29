@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import {
   ShellOptionsService,
+  parseHomeAppPlacement,
   parseMenuPlacement,
   shellOptionsFetcher,
 } from './shell-options.service';
@@ -67,5 +68,31 @@ describe('ShellOptionsService', () => {
     const s = make();
     await s.load();
     expect(s.menuPlacement()).toBe('top');
+  });
+
+  it('keeps the home app in the profile menu by default', () => {
+    expect(make().homeApp()).toBe('profile');
+  });
+
+  for (const p of ['profile', 'menu', 'hidden'] as const) {
+    it(`reads homeApp ${p}`, async () => {
+      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ homeApp: p });
+      const s = make();
+      await s.load();
+      expect(s.homeApp()).toBe(p);
+    });
+  }
+
+  for (const raw of ['Menu', 'top', true, 1, null, undefined, {}]) {
+    it(`falls back to profile for homeApp ${JSON.stringify(raw)}`, () => {
+      expect(parseHomeAppPlacement(raw)).toBe('profile');
+    });
+  }
+
+  it('falls back to profile when the file cannot be read', async () => {
+    spyOn(shellOptionsFetcher, 'fetch').and.rejectWith(new Error('shell-options 404'));
+    const s = make();
+    await s.load();
+    expect(s.homeApp()).toBe('profile');
   });
 });
