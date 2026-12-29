@@ -35,6 +35,8 @@ import { MenuBarModeService } from './menu-bar-mode.service';
 import { WorkloadConsoleProbeService } from './workload-console-probe.service';
 import { AdminTasksProbeService } from './admin-tasks-probe.service';
 import { PagesService, audienceAllows } from '../pages/pages.service';
+import { ShellOptionsService } from '../shell-options/shell-options.service';
+import { canUseBuilding } from '../guards/building.guard';
 
 /** A primary menubar entry. The router-outlet is the swappable content region, so
  *  selecting an entry navigates the host: Home -> the role-home remote ('/'),
@@ -144,6 +146,8 @@ export class MenuComponent {
   private readonly doc = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly capabilities = inject(CapabilitiesService);
+  /** The domain's shell options: whether its admin put the Home and building app in this bar. */
+  private readonly shellOptions = inject(ShellOptionsService);
   private readonly pages = inject(PagesService);
   private readonly workloadProbe = inject(WorkloadConsoleProbeService);
   private readonly adminTasksProbe = inject(AdminTasksProbeService);
@@ -347,6 +351,18 @@ export class MenuComponent {
       enabled: () => this.capabilities.installed('games') && this.canAccessGames(),
       disabledReason: () => this.gamesDisabledReason(),
     },
+    // HOME AND BUILDING (the 'home' remote at /building). Listed in the bar only where the domain's
+    // admin chose "Main menu" in Menu & greeter (shell-options.json homeApp, hugmesh-generator#1643):
+    // a mesh runs one Home Assistant, so the app belongs to one domain and is not put in every
+    // domain's bar. Once listed it follows the other services (grey + EXPLAIN): enabled on the
+    // buildingGuard predicate and the install state. The profile menu keeps its own entry.
+    {
+      label: 'Home and building', route: '/building', testid: 'nav-building', slug: 'home',
+      description: 'Your rooms and who can use them',
+      visible: () => this.shellOptions.homeApp() === 'menu' && this.serviceListed('home'),
+      enabled: () => this.capabilities.installed('home') && canUseBuilding(this.session),
+      disabledReason: () => this.buildingDisabledReason(),
+    },
     // ── the role-gated CONSOLES ───────────────────────────────────────────────
     // These existed and worked, but the ONLY way to reach them was to click your
     // own username and find them in the profile dropdown — a place people look
@@ -490,6 +506,17 @@ export class MenuComponent {
     }
     if (!this.canAccessGames()) {
       return 'Sign in as a games member to open this.';
+    }
+    return '';
+  }
+
+  /** Home and building's own reason: install state first, then the buildingGuard's roles. */
+  private buildingDisabledReason(): string {
+    if (!this.capabilities.installed('home')) {
+      return 'Home and building is not available on this deployment.';
+    }
+    if (!canUseBuilding(this.session)) {
+      return 'Sign in as someone with a room to open this.';
     }
     return '';
   }

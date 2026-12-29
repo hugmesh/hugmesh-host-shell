@@ -1,4 +1,5 @@
 {
   "publicGreeter": false,
-  "menuPlacement": "top"
+  "menuPlacement": "top",
+  "homeApp": "profile"
 }

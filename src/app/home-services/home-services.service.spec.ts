@@ -5,6 +5,7 @@ import { CapabilitiesService } from '../capabilities/capabilities.service';
 import { CapabilitiesStub } from '../capabilities/capabilities.stub';
 import { SessionService, SnapSession } from '../session.service';
 import { ServiceCard } from './service-card.model';
+import { ShellOptionsService, shellOptionsFetcher } from '../shell-options/shell-options.service';
 
 function session(over: Partial<SnapSession> = {}): SnapSession {
   return {
@@ -41,6 +42,21 @@ describe('HomeServicesService — card projection', () => {
       'matrix', 'mastodon', 'forum', 'games', 'games-admin', 'tube', 'owncast', 'building', 'admin', 'mod',
     ]);
   });
+
+  it('leaves the building card out on a domain whose admin chose "hidden" in Menu & greeter', async () => {
+    spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ homeApp: 'hidden' });
+    await TestBed.inject(ShellOptionsService).load();
+    expect(service.cards().map((c) => c.id)).not.toContain('building');
+    expect(service.cards().map((c) => c.id)).toContain('games');
+  });
+
+  for (const value of ['profile', 'menu']) {
+    it(`keeps the building card for homeApp ${value}`, async () => {
+      spyOn(shellOptionsFetcher, 'fetch').and.resolveTo({ homeApp: value });
+      await TestBed.inject(ShellOptionsService).load();
+      expect(service.cards().map((c) => c.id)).toContain('building');
+    });
+  }
 
   describe('USER-SITUATIONAL — anonymous (signed out)', () => {
     it('every card is disabled (services need sign-in; consoles need a role)', () => {

@@ -3,6 +3,7 @@ import { Injectable, Signal, computed, inject } from '@angular/core';
 import { SessionService } from '../session.service';
 import { canUseBuilding } from '../guards/building.guard';
 import { CapabilitiesService } from '../capabilities/capabilities.service';
+import { ShellOptionsService } from '../shell-options/shell-options.service';
 import { CardState, ServiceCard } from './service-card.model';
 import { canUseForum, holdsMastodonRole, holdsMatrixRole } from '../guards/social-access';
 
@@ -121,10 +122,16 @@ const CARD_CATALOG: readonly CardSpec[] = [
 export class HomeServicesService {
   private readonly session = inject(SessionService);
   private readonly capabilities = inject(CapabilitiesService);
+  private readonly shellOptions = inject(ShellOptionsService);
 
-  /** The launcher cards for the current session + install-state, in catalog order. */
+  /** The launcher cards for the current session + install-state, in catalog order. A domain
+   *  whose admin chose "hidden" for the Home and building app in Menu & greeter
+   *  (shell-options.json homeApp, hugmesh-generator#1643) gets no card for it at all: the app
+   *  answers on another domain, so a greyed card here would only send people the wrong way. */
   readonly cards: Signal<readonly ServiceCard[]> = computed(() =>
-    CARD_CATALOG.map((spec) => this.toCard(spec)),
+    CARD_CATALOG
+      .filter((spec) => spec.id !== 'building' || this.shellOptions.homeApp() !== 'hidden')
+      .map((spec) => this.toCard(spec)),
   );
 
   private toCard(spec: CardSpec): ServiceCard {
