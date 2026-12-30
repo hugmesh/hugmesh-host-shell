@@ -72,6 +72,25 @@ describe('federation manifest contract — the login remoteEntry consumers hardc
     });
   });
 
+  describe('the service-catalog remote row (hugmesh-generator#1658)', () => {
+    // The route in app.routes.ts loads remoteName `service-catalog`, and the remote
+    // loader resolves a remoteName ONLY by its key in this map. The DB row cannot
+    // supply it: federation-api 048 registers the console under the slug
+    // `superadmin-service-catalog` with a cluster-internal URL that toRemotesMap
+    // drops. So without this floor row the route has no entry to load on any mesh,
+    // and the gateways' /superadmin/service-catalog/** routes serve nothing.
+    it('prod serves `service-catalog` under the mount the gateways route', () => {
+      expect((PROD_MANIFEST as RemotesMap)['service-catalog'])
+        .toBe('/superadmin/service-catalog/remoteEntry.json');
+    });
+
+    it('keys it by the remote\'s own kebab-case federation name, not the DB slug or a camelCase key', () => {
+      const keys = Object.keys(PROD_MANIFEST as RemotesMap);
+      expect(keys).not.toContain('superadmin-service-catalog');
+      expect(keys).not.toContain('serviceCatalog');
+    });
+  });
+
   describe('what this pin CANNOT cover — measured, recorded so it is not mistaken for covered', () => {
     it('DEV serves login somewhere else entirely, so the hardcoded literal degrades under `ng serve`', () => {
       // Not a defect and not a thing to "fix" — the dev manifest is localhost

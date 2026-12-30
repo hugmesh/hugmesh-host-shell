@@ -117,8 +117,12 @@ export const REMOTE_ROUTES: readonly RemoteRouteSpec[] = [
   // SERVICE_CATALOG_ROUTES, mounted at /superadmin/service-catalog behind superadminGuard
   // (SUPERADMIN only). remoteName is the kebab-case `name` inside the remote's own
   // remoteEntry.json (a camelCase key throws "Remote ... is not initialized"). The remoteEntry URL
-  // comes from the dynamic federation manifest (requiresRole SUPERADMIN); where no row exists the
-  // route loads nothing and the shell shows its usual "not available" (hugmesh-generator#1658).
+  // is the static floor's /superadmin/service-catalog/remoteEntry.json: the federation_modules row
+  // (048) carries a cluster-internal URL, which toRemotesMap drops, under the slug
+  // `superadmin-service-catalog`, which is not this remoteName. A gateway serves that path only
+  // where it is opted in (the tailnet superadmin gateway, or the front door with the generator's
+  // catalogFrontDoor switch); elsewhere the load fails and the shell shows its usual "not
+  // available" (hugmesh-generator#1658).
   { path: 'superadmin/service-catalog', title: 'Service catalog', remoteName: 'service-catalog', exposed: './ServiceCatalog', routesConst: 'SERVICE_CATALOG_ROUTES', canActivate: [superadminGuard] },
   // OWNCAST management remote (hugmesh-owncast-ui): exposes ./Owncast ->
   // OWNCAST_ROUTES, mirroring the wiki './Wiki' convention. Optional, DEFAULT-OFF,
