@@ -7,7 +7,9 @@
 #### here, so bumping is a deliberate edit: copy the new digest from
 #### `docker buildx imagetools inspect node:lts-alpine`, keep the tag in front of
 #### it, and the npm floor check below still gates the result.
-FROM node:lts-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f AS build
+# The build stage runs on the builder's own processor: what it makes (a jar or static
+# files) is the same for every architecture. Only the final stage is per platform.
+FROM --platform=$BUILDPLATFORM node:lts-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f AS build
 
 #### make the 'app' folder the current working directory
 WORKDIR /usr/src/app
