@@ -12,5 +12,6 @@
   "tube": "/tube/remoteEntry.json",
   "character-studio": "/character-studio/remoteEntry.json",
   "character-forge": "/character-forge/remoteEntry.json",
-  "games": "/games/remoteEntry.json"
+  "games": "/games/remoteEntry.json",
+  "service-catalog": "/superadmin/service-catalog/remoteEntry.json"
 }
