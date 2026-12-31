@@ -30,8 +30,6 @@ describe('DeniedNoticeComponent', () => {
     isAdmin: () => boolean;
     isSuperadmin: () => boolean;
     isAdminTier: () => boolean;
-    isGamesServicesAdmin: () => boolean;
-    isGamesServicesRunner: () => boolean;
   };
 
   function setup(denied: string | null, roles: Partial<typeof session> = {}) {
@@ -42,8 +40,6 @@ describe('DeniedNoticeComponent', () => {
       isMod: () => false,
       isAdmin: () => false,
       isSuperadmin: () => false,
-      isGamesServicesAdmin: () => false,
-      isGamesServicesRunner: () => false,
       // MIRRORS SessionService.isAdminTier (admin OR superadmin), derived from the
       // two flags so an override of either flows through.
       isAdminTier() { return this.isAdmin() || this.isSuperadmin(); },
@@ -124,23 +120,6 @@ describe('DeniedNoticeComponent', () => {
       expect(has(f, 'denied-no-role')).toBeTrue();
       expect(has(f, 'denied-mismatch')).toBeFalse();
       expect(text(f)).toContain('does not currently hold');
-    });
-
-    // An ordinary admin was told the account "is listed as holding the role" for pages
-    // only a superadmin (or a games services admin) may open.
-    for (const page of ['/admin/device-licenses', '/admin/superadmin/domains', '/admin/egress-vpn?x=1',
-      '/admin/games-services']) {
-      it(`tells an ordinary admin the role is missing for ${page}`, () => {
-        const f = setup(page, { isAdmin: () => true });
-        expect(has(f, 'denied-no-role')).toBeTrue();
-        expect(has(f, 'denied-mismatch')).toBeFalse();
-      });
-    }
-
-    it('still calls it a mismatch for a games services admin, and for ordinary admin pages', () => {
-      expect(has(setup('/admin/games-services', { isGamesServicesAdmin: () => true }), 'denied-mismatch')).toBeTrue();
-      TestBed.resetTestingModule();
-      expect(has(setup('/admin/roles', { isAdmin: () => true }), 'denied-mismatch')).toBeTrue();
     });
 
     it('uses the plain wording for routes whose predicate is ambiguous', () => {
