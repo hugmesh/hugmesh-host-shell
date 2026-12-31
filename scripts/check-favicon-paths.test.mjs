@@ -43,6 +43,12 @@ test('the touch icon is the root-absolute, Host-resolved /apple-touch-icon.png',
   assert.match(links[0], /\bhref="\/apple-touch-icon\.png"/);
 });
 
+test('the saved domain theme is linked after the start-up theme, so it wins', () => {
+  const sheets = [...markup.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map((m) => m[0].match(/\bhref="([^"]*)"/)[1]);
+  // Root-absolute, and no domain in it: admin-bff picks the domain by the request's host.
+  assert.deepEqual(sheets, ['hug-theme.css', '/bff/public/theme.css']);
+});
+
 test('og:image names the favicon, and nginx rewrites exactly that literal', () => {
   const og = markup.match(/<meta\s+property="og:image"\s+([^>]*)>/);
   assert.ok(og, 'no og:image meta');
