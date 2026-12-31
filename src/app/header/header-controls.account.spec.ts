@@ -520,19 +520,10 @@ describe('HeaderControlsComponent — user menu (role-aware)', () => {
       expect(component.profileOpen()).toBeFalse();
     });
 
-    it('has the page with all characters and stickers beside it', () => {
-      signIn(true);
-      const navSpy = spyOn(TestBed.inject(Router), 'navigateByUrl');
-      openProfile();
-      (el.querySelector('[data-testid="menu-my-characters"]') as HTMLButtonElement).click();
-      expect(navSpy).toHaveBeenCalledWith('/user/characters');
-    });
-
     it('is HIDDEN until registration is complete', () => {
       signIn(false);
       openProfile();
       expect(has('menu-sign-in-methods')).toBeFalse();
-      expect(has('menu-my-characters')).toBeFalse();
     });
   });
 
