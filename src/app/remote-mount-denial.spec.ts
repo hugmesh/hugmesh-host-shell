@@ -116,7 +116,7 @@ describe('role-gated remote mounts: denial happens BEFORE the remote is loaded (
     expect(load).withContext('the gated remote must not be requested for a denied user').not.toHaveBeenCalled();
     expect(router.url).toBe('/home?denied=%2Ftube%2Fbudgets');
     expect(testid('denied-notice')).withContext('the denied notice renders').not.toBeNull();
-    expect(testid('denied-notice')!.textContent).toContain('The video archive was not available.');
+    expect(testid('denied-notice')!.textContent).toContain('You could not open the video archive.');
   });
 
   it('when the gateway refuses the remote (remoteEntry 403), the user still lands on the denied notice for /games', async () => {
@@ -131,7 +131,7 @@ describe('role-gated remote mounts: denial happens BEFORE the remote is loaded (
 
     expect(load).not.toHaveBeenCalled();
     expect(router.url).toBe('/home?denied=%2Fgames');
-    expect(testid('denied-notice')!.textContent).toContain('The games was not available.');
+    expect(testid('denied-notice')!.textContent).toContain('You could not open the games.');
     expect(testid('denied-no-role')).withContext('the user genuinely lacks the role').not.toBeNull();
   });
 
@@ -142,7 +142,7 @@ describe('role-gated remote mounts: denial happens BEFORE the remote is loaded (
 
     expect(load).not.toHaveBeenCalled();
     expect(router.url).toBe('/home?denied=%2Fgames%2Fadmin');
-    expect(testid('denied-notice')!.textContent).toContain('The games administration was not available.');
+    expect(testid('denied-notice')!.textContent).toContain('You could not open games administration.');
   });
 
   it('keeps the query string in the denied path, as the canActivate side always did', async () => {
