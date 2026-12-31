@@ -7,18 +7,18 @@ import { SessionService } from '../session.service';
 /** Console paths -> what the operator would call them. Only the role-gated mounts
  *  appear: those are the ones roleGuard can refuse. */
 const CONSOLE_NAMES: ReadonlyArray<readonly [string, string]> = [
-  ['/admin/docs', 'API documentation'],
-  ['/admin', 'admin console'],
-  ['/mod', 'moderation console'],
-  ['/wiki', 'wiki'],
-  ['/tube', 'video archive'],
+  ['/admin/docs', 'the API documentation'],
+  ['/admin', 'the admin console'],
+  ['/mod', 'the moderation console'],
+  ['/wiki', 'the wiki'],
+  ['/tube', 'the video archive'],
   ['/owncast', 'live streaming'],
   ['/social/matrix', 'Matrix chat'],
-  ['/social/mastodon', 'Mastodon timeline'],
-  ['/social/forum', 'forums'],
+  ['/social/mastodon', 'the Mastodon timeline'],
+  ['/social/forum', 'the forums'],
   ['/games/admin', 'games administration'],
-  ['/games', 'games'],
-  ['/user', 'account area'],
+  ['/games', 'the games'],
+  ['/user', 'the account area'],
 ];
 
 /** Admin pages only a superadmin may open: the `isSuperadmin` rows of
@@ -71,7 +71,7 @@ function isUnder(path: string, page: string): boolean {
         role="alert"
         data-testid="denied-notice"
       >
-        <strong>The {{ consoleName() }} was not available.</strong>
+        <strong>You could not open {{ consoleName() }}.</strong>
         @if (roleLooksHeld()) {
           <span data-testid="denied-mismatch">
             Your account is listed as holding the role for it, so this is a

@@ -78,13 +78,17 @@ describe('DeniedNoticeComponent', () => {
   it('names the console in words, not as a route path', () => {
     const f = setup('/mod');
     expect(has(f, 'denied-notice')).toBeTrue();
-    expect(text(f)).toContain('moderation console');
+    expect(text(f)).toContain('You could not open the moderation console.');
     expect(text(f)).not.toContain('/mod');
   });
 
   it('maps the nested admin docs route before the admin prefix', () => {
     // '/admin/docs' also startsWith '/admin', so order in the table is load-bearing.
     expect(text(setup('/admin/docs'))).toContain('API documentation');
+  });
+
+  it('reads as a sentence for a name that takes no article', () => {
+    expect(text(setup('/owncast'))).toContain('You could not open live streaming.');
   });
 
   it('falls back to the raw path for an unmapped route rather than an empty sentence', () => {
