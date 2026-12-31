@@ -281,7 +281,7 @@ Then('the denied notice is visible', async function () {
     box.x >= 0 && box.x < box.viewportW && box.y >= 0 && box.y < box.viewportH,
     `denied notice must start inside the viewport, got (${box.x}, ${box.y}) in ${box.viewportW}x${box.viewportH}`,
   );
-  assert.ok(/You could not open/.test(box.text), `denied notice must name the refused console, got "${box.text}"`);
+  assert.ok(/was not available/.test(box.text), `denied notice must name the refused console, got "${box.text}"`);
 });
 
 /** THEN the navigation does/does not contain a {testid} entry — the role-gating
