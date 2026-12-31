@@ -61,6 +61,13 @@
          NOTE: keep literal tag tokens out of this comment — the Angular index
          writer injects es-module-shims config after the first such token. -->
     <link rel="stylesheet" href="hug-theme.css" />
+    <!-- The theme an admin SAVED for this domain (hugmesh-host-shell #294), served by
+         admin-bff and picked by the host the page was asked for, like the icons above, so
+         the path is root-absolute too. It comes AFTER the start-up theme and uses the same
+         doubled selector, so a saved value wins. A domain with nothing saved gets an empty
+         sheet and keeps the start-up theme. If admin-bff does not answer, the browser
+         skips the sheet. Same origin, so style-src self covers it. -->
+    <link rel="stylesheet" href="/bff/public/theme.css" />
     <!-- Runtime globals (the games origin for the 3D chat room), written at
          container start by docker-entrypoint.d/40-hug-games-origin.sh from
          HUG_GAMES_URL and served no-store by nginx.conf. Same-origin, so

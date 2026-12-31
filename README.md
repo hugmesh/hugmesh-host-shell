@@ -183,7 +183,9 @@ unguarded routes. Everything else is federated and gated.
 The theme is derived in one place, hugmesh-generator
 `studio/hugmesh_studio/core/theme.py`. It reaches the shell as token text in
 `HUG_THEME_CSS`, which `docker-entrypoint.d/50-hug-theme.sh` writes to
-`hug-theme.css` at container start. `index.html` `<link>`s that file. This repo does
+`hug-theme.css` at container start. `index.html` `<link>`s that file, then
+`/bff/public/theme.css`: the theme an admin saved for this domain, which admin-bff picks
+by the request's host. The saved theme wins; with none saved that sheet is empty. This repo does
 **no** colour or shape maths. It only *reads*.
 
 Every read ends in a shipped literal, which is what an **un-themed deploy**
@@ -241,9 +243,9 @@ Three rules the axes may not break:
 
 ### The Style axis has a consumer here and no producer yet
 
-The shell's only runtime theme delivery is `HUG_THEME_CSS` / `SNAP_THEME_CSS` →
+The shell's start-up theme delivery is `HUG_THEME_CSS` / `SNAP_THEME_CSS` →
 `docker-entrypoint.d/50-hug-theme.sh` → `hug-theme.css` → the `<link>` in
-`index.html`. Nothing else in `src/` fetches a theme. The generator's
+`index.html`. The only other theme sheet is the saved one, `/bff/public/theme.css`. The generator's
 `cfg.login_theme_css()` fills that env. It composes `compose_login_css`, a preset's
 `delta_css` and `chrome_css`, and **not** `style_tokens()`. Run against a full login
 theme, it emits zero lines that match radius, shadow, border-width, border-style or
