@@ -21,6 +21,22 @@ const CONSOLE_NAMES: ReadonlyArray<readonly [string, string]> = [
   ['/user', 'account area'],
 ];
 
+/** Admin pages only a superadmin may open: the `isSuperadmin` rows of
+ *  MenuComponent.adminSections. An ordinary admin refused one of these lacks the role. */
+const SUPERADMIN_PAGES: readonly string[] = [
+  '/admin/superadmin',
+  '/admin/device-licenses',
+  '/admin/device-pending',
+  '/admin/phone-fleet',
+  '/admin/fleet-entitlements',
+  '/admin/egress-vpn',
+];
+
+/** True for `page` itself and anything below it, not for a longer sibling name. */
+function isUnder(path: string, page: string): boolean {
+  return path === page || ['/', '?', '#'].some((end) => path.startsWith(page + end));
+}
+
 /**
  * Explains a refused navigation on the landing page.
  *
@@ -100,6 +116,11 @@ export class DeniedNoticeComponent {
   readonly roleLooksHeld = computed(() => {
     const path = this.deniedPath();
     if (path.startsWith('/mod')) return this.session.isMod();
+    if (SUPERADMIN_PAGES.some((page) => isUnder(path, page))) return this.session.isSuperadmin();
+    if (isUnder(path, '/admin/games-services')) {
+      return this.session.isGamesServicesAdmin() || this.session.isGamesServicesRunner()
+        || this.session.isSuperadmin();
+    }
     // Same predicate as adminGuard (admin OR superadmin), covering /admin/docs too.
     if (path.startsWith('/admin')) return this.session.isAdminTier();
     return false;
