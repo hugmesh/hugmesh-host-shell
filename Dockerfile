@@ -166,6 +166,8 @@ COPY --chmod=0755 docker-entrypoint.d/50-hug-theme.sh /docker-entrypoint.d/50-hu
 #### includes) from $HUG_GAMES_URL. It always writes both, so nginx's include
 #### never meets a missing file.
 COPY --chmod=0755 docker-entrypoint.d/40-hug-games-origin.sh /docker-entrypoint.d/40-hug-games-origin.sh
+#### runtime SITE TITLE: writes /tmp/hug-site-title.conf from $HUG_SITE_TITLE (always, like above).
+COPY --chmod=0755 docker-entrypoint.d/41-hug-site-title.sh /docker-entrypoint.d/41-hug-site-title.sh
 #### runtime SIGN-IN ADDRESS: adds __HUG_LOGIN_REMOTE_ENTRY__ to the same runtime
 #### file, from $HUG_LOGIN_REMOTE_ENTRY. Runs after 40, which rewrites that file.
 COPY --chmod=0755 docker-entrypoint.d/45-hug-login-remote.sh /docker-entrypoint.d/45-hug-login-remote.sh

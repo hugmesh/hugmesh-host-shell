@@ -129,6 +129,9 @@ jobs:
       # leaves frame-src at 'self'.
       - name: Games origin hook gate
         run: node --test scripts/check-games-origin-hook.test.mjs
+      # 41-hug-site-title.sh: HUG_SITE_TITLE names the site in <title>; an unsafe one is refused.
+      - name: Site title hook gate
+        run: node --test scripts/check-site-title-hook.test.mjs
       # The sign-in remote's address (hugmesh-generator #1823): only a path on this
       # site or an https address reaches the runtime file.
       - name: Sign-in remote hook gate
