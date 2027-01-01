@@ -132,6 +132,10 @@ jobs:
       # 41-hug-site-title.sh: HUG_SITE_TITLE names the site in <title>; an unsafe one is refused.
       - name: Site title hook gate
         run: node --test scripts/check-site-title-hook.test.mjs
+      # The sign-in remote's address (hugmesh-generator #1823): only a path on this
+      # site or an https address reaches the runtime file.
+      - name: Sign-in remote hook gate
+        run: node --test scripts/check-login-remote-hook.test.mjs
       # Per-domain icons (hugmesh-generator #1587): index.html links the
       # Host-resolved /favicon.ico and /apple-touch-icon.png, and nginx.conf
       # writes the page's public host into og:image only when X-Forwarded-Host
