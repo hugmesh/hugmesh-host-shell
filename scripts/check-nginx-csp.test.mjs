@@ -97,12 +97,12 @@ test('the parser ignores a CSP that appears only in a comment', () => {
 
 // ── frame-src: the games origin for the 3D chat iframe ──────────────────────
 // The Matrix remote's chat3d room frames the games portal. It runs under this
-// document, so this header has to admit that origin, and nothing wider:
-// 'self' plus YouTube's no-cookie player plus $games_frame_src, which docker-entrypoint.d/40-hug-games-origin.sh
+// document, so this header has to admit that origin, and only that origin:
+// 'self' plus $games_frame_src, which docker-entrypoint.d/40-hug-games-origin.sh
 // sets from HUG_GAMES_URL (a bare https origin it validates, or "").
-test('every served policy sets frame-src to exactly self, the games origin and the YouTube player', () => {
+test('every served policy sets frame-src to exactly self and the games origin', () => {
   for (const p of policies) {
-    assert.deepEqual(directive(p, 'frame-src'), ["'self'", '$games_frame_src', 'https://www.youtube-nocookie.com'], `frame-src in: ${p}`);
+    assert.deepEqual(directive(p, 'frame-src'), ["'self'", '$games_frame_src'], `frame-src in: ${p}`);
   }
 });
 
