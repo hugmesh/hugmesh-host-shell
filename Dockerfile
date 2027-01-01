@@ -166,6 +166,8 @@ COPY --chmod=0755 docker-entrypoint.d/50-hug-theme.sh /docker-entrypoint.d/50-hu
 #### includes) from $HUG_GAMES_URL. It always writes both, so nginx's include
 #### never meets a missing file.
 COPY --chmod=0755 docker-entrypoint.d/40-hug-games-origin.sh /docker-entrypoint.d/40-hug-games-origin.sh
+#### runtime SITE TITLE: writes /tmp/hug-site-title.conf from $HUG_SITE_TITLE (always, like above).
+COPY --chmod=0755 docker-entrypoint.d/41-hug-site-title.sh /docker-entrypoint.d/41-hug-site-title.sh
 #### The docroot is NOT writable for uid 101 on nginx-unprivileged, so the hook
 #### writes to /tmp (its HUG_THEME_OUT seam) and nginx serves it through the
 #### exact-match `location = /hug-theme.css` alias in nginx.conf. Without this
