@@ -292,7 +292,7 @@ describe('social mounts through the real route table (GUI-07)', () => {
     await navigate('/social/forum');
     expect(load).withContext('no remote fetch for a refused session').not.toHaveBeenCalled();
     expect(router.url).toBe('/home?denied=%2Fsocial%2Fforum');
-    expect(notice()).toContain('You could not open the forums.');
+    expect(notice()).toContain('The forums was not available.');
   });
 
   for (const name of ['e2e-user', 'e2e-mod', 'e2e-admin', 'e2e-superadmin']) {
@@ -300,10 +300,10 @@ describe('social mounts through the real route table (GUI-07)', () => {
       signIn(session, persona(name));
       await navigate('/social/matrix/rooms');
       expect(router.url).toBe('/home?denied=%2Fsocial%2Fmatrix%2Frooms');
-      expect(notice()).toContain('You could not open Matrix chat.');
+      expect(notice()).toContain('The Matrix chat was not available.');
       await navigate('/social/mastodon');
       expect(router.url).toBe('/home?denied=%2Fsocial%2Fmastodon');
-      expect(notice()).toContain('You could not open the Mastodon timeline.');
+      expect(notice()).toContain('The Mastodon timeline was not available.');
       expect(load.calls.allArgs().filter(([remote]) => remote === 'matrix' || remote === 'mastodon'))
         .withContext('neither social remote was requested').toEqual([]);
     });
