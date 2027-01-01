@@ -36,12 +36,10 @@ test('a port is allowed', () => {
   assert.equal(r.conf, 'set $games_frame_src "https://games.example.org:8443";\n');
 });
 
-const OWN_ADDRESS = /^globalThis\.__HUG_GAMES_URL__ = globalThis\.location\.origin;$/m;
-
-test('unset points at this site itself, with an empty frame-src source', () => {
+test('unset writes no global and an empty frame-src source', () => {
   for (const r of [run(undefined), run('')]) {
     assert.equal(r.rc, 0);
-    assert.match(r.js, OWN_ADDRESS);
+    assert.doesNotMatch(r.js, /__HUG_GAMES_URL__\s*=/);
     assert.equal(r.conf, 'set $games_frame_src "";\n');
   }
 });
@@ -62,6 +60,6 @@ for (const bad of [
     assert.equal(r.rc, 0, 'a refused value must not stop the container');
     assert.match(r.stderr, /REFUSED HUG_GAMES_URL/);
     assert.equal(r.conf, 'set $games_frame_src "";\n');
-    assert.match(r.js, OWN_ADDRESS);
+    assert.doesNotMatch(r.js, /__HUG_GAMES_URL__\s*=/);
   });
 }
