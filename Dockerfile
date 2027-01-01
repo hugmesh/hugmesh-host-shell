@@ -166,6 +166,9 @@ COPY --chmod=0755 docker-entrypoint.d/50-hug-theme.sh /docker-entrypoint.d/50-hu
 #### includes) from $HUG_GAMES_URL. It always writes both, so nginx's include
 #### never meets a missing file.
 COPY --chmod=0755 docker-entrypoint.d/40-hug-games-origin.sh /docker-entrypoint.d/40-hug-games-origin.sh
+#### runtime SIGN-IN ADDRESS: adds __HUG_LOGIN_REMOTE_ENTRY__ to the same runtime
+#### file, from $HUG_LOGIN_REMOTE_ENTRY. Runs after 40, which rewrites that file.
+COPY --chmod=0755 docker-entrypoint.d/45-hug-login-remote.sh /docker-entrypoint.d/45-hug-login-remote.sh
 #### The docroot is NOT writable for uid 101 on nginx-unprivileged, so the hook
 #### writes to /tmp (its HUG_THEME_OUT seam) and nginx serves it through the
 #### exact-match `location = /hug-theme.css` alias in nginx.conf. Without this
