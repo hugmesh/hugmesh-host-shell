@@ -1,6 +1,5 @@
 import { initFederation } from '@angular-architects/native-federation';
 import { resolveRemotesMap, type RemotesMap } from './federation-bootstrap';
-import { withLoginRemoteAddress } from './login-remote-address';
 import { setDeferredRemotes } from './remote-loader';
 
 /**
@@ -91,7 +90,7 @@ export async function bootFederation(deps: FederationBootDeps = {}): Promise<voi
   const init = deps.init ?? ((remotes: RemotesMap) => initFederation(remotes));
   const publish = deps.publish ?? publishFederationManifest;
 
-  const all = withLoginRemoteAddress(await resolveRemotes());
+  const all = await resolveRemotes();
   // Before init: a remote loaded by the very first route must already find the map.
   publish(all);
   const { eager, deferred } = splitEagerRemotes(all);
