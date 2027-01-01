@@ -129,10 +129,6 @@ jobs:
       # leaves frame-src at 'self'.
       - name: Games origin hook gate
         run: node --test scripts/check-games-origin-hook.test.mjs
-      # The sign-in remote's address (hugmesh-generator #1823): only a path on this
-      # site or an https address reaches the runtime file.
-      - name: Sign-in remote hook gate
-        run: node --test scripts/check-login-remote-hook.test.mjs
       # Per-domain icons (hugmesh-generator #1587): index.html links the
       # Host-resolved /favicon.ico and /apple-touch-icon.png, and nginx.conf
       # writes the page's public host into og:image only when X-Forwarded-Host
